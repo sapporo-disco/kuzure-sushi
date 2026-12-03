@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>崩れ寿司リカバリー</title>
+<title>フードデリバリー修行編</title>
 <meta name="description" content="配達先でフタを開けたら、寿司ネタが全部落ちていた。インターホンを押す前に12貫握り直せ。ブラウザですぐ遊べる。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sapporo-disco.github.io/kuzure-sushi/">
-<meta property="og:title" content="崩れ寿司リカバリー">
+<meta property="og:title" content="フードデリバリー修行編">
 <meta property="og:description" content="配達先でフタを開けたら、寿司ネタが全部落ちていた。インターホンを押す前に12貫握り直せ。">
 <meta property="og:image" content="https://sapporo-disco.github.io/kuzure-sushi/thumb.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="崩れ寿司リカバリー">
+<meta name="twitter:title" content="フードデリバリー修行編">
 <meta name="twitter:description" content="インターホンを押す前に12貫握り直せ。ブラウザですぐ遊べる。">
 <meta name="twitter:image" content="https://sapporo-disco.github.io/kuzure-sushi/thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +70,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3p
 
   <section class="screen" id="title">
     <div class="tag">札幌・22:41・気温 −4℃</div>
-    <h1>崩れ寿司<br><em>リカバリー</em></h1>
+    <h1>フードデリバリー<br><em>修行編</em></h1>
     <p class="lead">フタを開けたら、ネタが全部落ちていた。<br>インターホンを押す前に戻せ。</p>
     <ol>
       <li>ネタをつまんでシャリへ。ど真ん中ほど高評価</li>
@@ -496,7 +496,7 @@ function showResult(){
   document.getElementById('rNext').textContent=RES.next;
   document.getElementById('rImg').src=makeImage(RES);
   const stars='★'.repeat(RES.s)+'☆'.repeat(10-RES.s);
-  const text='「'+RES.title+'」になった。\n配達先で落ちた寿司ネタを'+RES.done+'/'+TOTAL+'貫握り直して、客の評価は'+stars+'（'+RES.s+'/10・'+RES.score+'点）\n「'+RES.comment+'」\n#崩れ寿司リカバリー';
+  const text='「'+RES.title+'」になった。\n配達先で落ちた寿司ネタを'+RES.done+'/'+TOTAL+'貫握り直して、客の評価は'+stars+'（'+RES.s+'/10・'+RES.score+'点）\n「'+RES.comment+'」\n#フードデリバリー修行編';
   document.getElementById('share').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(GAME_URL);
   document.getElementById('result').classList.remove('hidden');
 }
@@ -505,7 +505,7 @@ function makeImage(R){
   X.fillStyle='#17120f';X.fillRect(0,0,1080,1350);
   X.strokeStyle='#241c18';X.lineWidth=4;for(let y=0;y<1350;y+=120){X.beginPath();X.moveTo(0,y);X.lineTo(1080,y);X.stroke();for(let x=(y/120%2)*75;x<1080;x+=150){X.beginPath();X.moveTo(x,y);X.lineTo(x,y+120);X.stroke();}}
   X.fillStyle='#e0402f';X.fillRect(0,0,1080,16);
-  txt('崩れ寿司リカバリー',540,104,52,'#f6efe2');
+  txt('フードデリバリー修行編',540,104,52,'#f6efe2');
   txt(R.title,540,210,86,'#ffc93c');
   X.save();X.translate(540-BOX.w*1.1,258);X.scale(2.2,2.2);X.translate(-BOX.x,-BOX.y);
   drawBox(G.slots,G.slots.map((p,i)=>p?null:G.mess[i]));X.restore();
@@ -513,7 +513,7 @@ function makeImage(R){
   txt('「'+R.comment+'」',540,1112,48,'#f6efe2');
   txt('位置 '+R.B.pos+'/50 ・ 握り '+R.B.grip+'/50 ・ DMスルー −'+R.B.dm+' ・ 落下 −'+R.B.drop+'  →  '+R.score+'点',540,1176,32,'#f6efe2');
   txt((R.clear?TOTAL+'貫握り直して残り '+R.t.toFixed(1)+'秒':'時間切れ（'+R.done+' / '+TOTAL+'貫）')+'　'+(R.isBest?'自己ベスト更新！':'自己ベスト '+R.best.score+'点'),540,1228,30,R.isBest?'#ffc93c':'#d9cfc0');
-  txt('#崩れ寿司リカバリー',540,1306,34,'#a99f90');
+  txt('#フードデリバリー修行編',540,1306,34,'#a99f90');
   X=mainCtx;return c.toDataURL('image/png');
 }
 function irezumi(path){ // 和彫り：紺の地に波と赤い牡丹
@@ -524,36 +524,37 @@ function irezumi(path){ // 和彫り：紺の地に波と赤い牡丹
   for(const [x,y] of[[96,380],[264,420],[100,500],[262,330],[180,318]]){X.fillStyle='#c8362e';X.beginPath();X.arc(x,y,12,0,7);X.fill();X.fillStyle='#e8584c';X.beginPath();X.arc(x-2,y-2,6,0,7);X.fill();X.strokeStyle='#5c1410';X.lineWidth=1.5;X.beginPath();X.arc(x,y,12,0,7);X.stroke();}
   X.restore();
 }
-function drawThug(cx,lean){
+function drawThug(cx,lean){ // 中年おばさん：ヒョウ柄＋紫カーディガン＋真珠
   const y0=300+lean;
-  // 腕（刺青）
-  for(const sx of[-1,1]){const ax=cx+sx*88;
-    X.fillStyle='#d9a882';rr(ax-26,y0+8,52,250,24);X.fill();
-    irezumi(()=>{rr(ax-26,y0+8,52,230,24);});
-    X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=2;rr(ax-26,y0+8,52,250,24);X.stroke();}
-  // 首と胸（刺青がのぞく）
-  X.fillStyle='#d9a882';rr(cx-26,y0-28,52,50,14);X.fill();
-  irezumi(()=>{X.beginPath();X.moveTo(cx-66,y0+4);X.quadraticCurveTo(cx,y0+60,cx+66,y0+4);X.lineTo(cx+70,y0+40);X.lineTo(cx-70,y0+40);X.closePath();});
-  // 白タンクトップ
-  X.fillStyle='#f2efe8';X.beginPath();X.moveTo(cx-62,y0+6);X.lineTo(cx-38,y0+6);X.quadraticCurveTo(cx,y0+58,cx+38,y0+6);X.lineTo(cx+62,y0+6);X.lineTo(cx+66,y0+290);X.lineTo(cx-66,y0+290);X.closePath();X.fill();
-  X.strokeStyle='#cfc8bb';X.lineWidth=2;X.stroke();
-  // 金のネックレス
-  X.strokeStyle='#e2b33c';X.lineWidth=4;X.setLineDash([5,3]);X.beginPath();X.moveTo(cx-30,y0-6);X.quadraticCurveTo(cx,y0+40,cx+30,y0-6);X.stroke();X.setLineDash([]);
+  X.fillStyle='#f0c9a6';rr(cx-20,y0-26,40,40,12);X.fill();
+  // カーディガン
+  X.fillStyle='#6b3f7a';X.beginPath();X.moveTo(cx-60,y0+4);X.quadraticCurveTo(cx-96,y0+20,cx-100,y0+290);X.lineTo(cx+100,y0+290);X.quadraticCurveTo(cx+96,y0+20,cx+60,y0+4);X.closePath();X.fill();
+  // ヒョウ柄ブラウス
+  X.save();X.beginPath();X.moveTo(cx-48,y0+4);X.quadraticCurveTo(cx,y0+30,cx+48,y0+4);X.lineTo(cx+44,y0+290);X.lineTo(cx-44,y0+290);X.closePath();X.clip();
+  X.fillStyle='#e0a94a';X.fillRect(cx-60,y0,120,300);
+  for(let y=y0+14;y<y0+290;y+=22)for(let x=cx-50;x<cx+56;x+=24){const ox=x+((y-y0)/22%2)*12;X.fillStyle='#3a2414';X.beginPath();X.ellipse(ox,y,7,5,.4,0,7);X.fill();X.fillStyle='#b9772c';X.beginPath();X.ellipse(ox,y,3.5,2.5,.4,0,7);X.fill();}
+  X.restore();
+  // 真珠のネックレス
+  for(let i=0;i<=12;i++){const t=i/12,x=cx-34+68*t,y=y0-2+Math.sin(t*Math.PI)*30;X.fillStyle='#f7f3ea';X.beginPath();X.arc(x,y,4.2,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(x-1.2,y-1.2,1.4,0,7);X.fill();}
+}
+function drawPerm(cx,cy){ // パーマ頭（紫がかった茶）
+  X.fillStyle='#5b3550';
+  for(let i=0;i<22;i++){const a=Math.PI*.92+i/21*Math.PI*1.16,r=40+(i%2)*4;X.beginPath();X.arc(cx+Math.cos(a)*r,cy-6+Math.sin(a)*r*.9,13,0,7);X.fill();}
+  X.beginPath();X.ellipse(cx,cy-18,42,30,0,Math.PI,0);X.fill();
+  X.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<8;i++){const a=Math.PI*1.1+i*.12;X.beginPath();X.arc(cx+Math.cos(a)*36,cy-10+Math.sin(a)*32,4,0,7);X.fill();}
 }
 function drawFace(cx,cy,s,u){
-  // 坊主頭・傷・首の刺青
-  X.fillStyle='#d9a882';X.beginPath();X.ellipse(cx,cy+6,40,46,0,0,7);X.fill();
-  X.fillStyle='#d9a882';X.beginPath();X.ellipse(cx-40,cy+8,7,11,0,0,7);X.fill();X.beginPath();X.ellipse(cx+40,cy+8,7,11,0,0,7);X.fill();
-  X.fillStyle='rgba(30,24,20,.75)';X.beginPath();X.ellipse(cx,cy-14,40,30,0,Math.PI,0);X.fill();
-  X.fillStyle='rgba(30,24,20,.35)';for(let i=0;i<40;i++){const a=Math.PI+i/40*Math.PI,r=36+(i%3)*2;X.fillRect(cx+Math.cos(a)*r,cy-14+Math.sin(a)*r*.8,2,2);}
-  X.strokeStyle='#9c4b3c';X.lineWidth=2.5;X.beginPath();X.moveTo(cx-30,cy-4);X.lineTo(cx-18,cy+24);X.stroke();
-  X.lineWidth=1.5;for(let i=0;i<4;i++){const t=i/3,x=cx-30+12*t,y=cy-4+28*t;X.beginPath();X.moveTo(x-4,y+1);X.lineTo(x+4,y-1);X.stroke();}
-  X.strokeStyle='#1e1612';X.fillStyle='#1e1612';X.lineWidth=3.5;X.lineCap='round';
+  drawPerm(cx,cy);
+  X.fillStyle='#f0c9a6';X.beginPath();X.ellipse(cx,cy+8,36,42,0,0,7);X.fill();
+  X.fillStyle='#5b3550';X.beginPath();X.ellipse(cx,cy-26,36,14,0,Math.PI,0);X.fill();
+  for(const o of[-38,38]){X.fillStyle='#f0c9a6';X.beginPath();X.ellipse(cx+o,cy+10,6,10,0,0,7);X.fill();X.fillStyle='#e2b33c';X.beginPath();X.arc(cx+o,cy+24,5,0,7);X.fill();}
+  X.fillStyle='rgba(235,110,120,.28)';for(const o of[-22,22]){X.beginPath();X.ellipse(cx+o,cy+22,8,5,0,0,7);X.fill();}
+  X.strokeStyle='#2b211c';X.fillStyle='#2b211c';X.lineWidth=3;X.lineCap='round';
   const ey=cy+6;
   if(u<2.4){ // 覗き込む
     for(const o of[-13,13]){X.beginPath();X.arc(cx+o,ey+6,3,0,7);X.fill();}
     X.beginPath();X.arc(cx,cy+30,4,0,7);X.stroke();return;}
-  const skin=()=>{X.fillStyle='#d9a882';X.strokeStyle='#c99a76';X.lineWidth=2;},ink=()=>{X.strokeStyle='#2b211c';X.fillStyle='#2b211c';X.lineWidth=3;};
+  const skin=()=>{X.fillStyle='#f0c9a6';X.strokeStyle='#c99a76';X.lineWidth=2;},ink=()=>{X.strokeStyle='#2b211c';X.fillStyle='#2b211c';X.lineWidth=3;};
   const brows=(a,b)=>{for(const o of[-1,1]){X.beginPath();X.moveTo(cx+o*22,ey-12+(o<0?a:b));X.lineTo(cx+o*6,ey-7);X.stroke();}};
   const dots=r=>{for(const o of[-13,13]){X.beginPath();X.arc(cx+o,ey,r,0,7);X.fill();}};
   if(s===3){ // 鼻をつまむ
@@ -620,7 +621,7 @@ function drawFace(cx,cy,s,u){
     return;}
   // 1 ブチギレ
   const j=Math.sin(u*40)*2;X.save();X.translate(j,0);
-  X.fillStyle='rgba(220,40,30,.3)';X.beginPath();X.ellipse(cx,cy+6,40,46,0,0,7);X.fill();
+  X.fillStyle='rgba(220,40,30,.3)';X.beginPath();X.ellipse(cx,cy+8,36,42,0,0,7);X.fill();
   X.strokeStyle='#2b211c';X.lineWidth=4;for(const o of[-1,1]){X.beginPath();X.moveTo(cx+o*24,ey-16);X.lineTo(cx+o*5,ey-6);X.stroke();}
   X.fillStyle='#fff';for(const o of[-13,13]){X.beginPath();X.arc(cx+o,ey+1,5,0,7);X.fill();}X.fillStyle='#2b211c';for(const o of[-13,13]){X.beginPath();X.arc(cx+o,ey+1,2,0,7);X.fill();}
   X.fillStyle='#fff';X.strokeStyle='#2b211c';X.lineWidth=2;rr(cx-14,cy+24,28,13,3);X.fill();X.stroke();
