@@ -379,13 +379,13 @@
   /* 彼女のカットイン（斜め帯） */
   #cutin { position:fixed; inset:0; z-index:44; overflow:hidden; pointer-events:none; display:none; }
   #cutin.on { display:block; }
-  #cutin .band { position:absolute; left:-25%; width:150%; height:32dvh; top:34%;
+  #cutin .band { position:absolute; left:-25%; width:150%; height:48dvh; top:26%;
     transform:rotate(-8deg) translateX(-130%);
     border-top:5px solid #ff2d6e; border-bottom:5px solid #ff2d6e;
     box-shadow:0 0 44px rgba(255,45,110,.85), 0 18px 44px rgba(0,0,0,.65);
     overflow:hidden; background:#1a0a12; }
   #cutin.on .band { animation:cutinslide .95s cubic-bezier(.16,.84,.3,1) both; }
-  #cutin .band img { width:100%; height:100%; object-fit:cover; object-position:50% 28%; display:block; }
+  #cutin .band img { width:100%; height:100%; object-fit:cover; object-position:50% 22%; display:block; }
   #cutin .band .tag { position:absolute; right:16%; bottom:8px; font-size:30px; font-weight:900;
     letter-spacing:.14em; color:#fff;
     text-shadow:0 0 20px #ff2d6e, 0 3px 0 #b3124f, 0 6px 20px #000; }
@@ -784,6 +784,10 @@ const SUKEBE_TABLE = [
   { id:"lucky", p:20 }, { id:"kami", p:45 }, { id:"yopparai", p:25 }, { id:"futsuu", p:10 },
 ];
 const BONUS_SPINS = { bokki:3, sukebe:5 };
+/* ハズレ復活再回転の復活先（表示しない） */
+const REVIVAL_TABLE = [
+  { id:"lucky", p:5 }, { id:"kami", p:35 }, { id:"yopparai", p:30 }, { id:"futsuu", p:30 },
+];
 const bonusLabel = () => !bonus ? "" :
   (bonus.kind === "bokki" ? "勃起継続（小ボーナス）" : "スケベ継続（大当たり）");
 function pickCustomer() {
@@ -1094,7 +1098,44 @@ function spinMain() {
     endReach();
     $("order-msg").innerHTML = "メモは「<b>" + results[2].name + "</b>」。配達だ！";
     sfx.confirm();
-    if (gijiren) {
+    if (results[0].bad && Math.random() < 1/3) {
+      /* ハズレ復活再回転：3回に1度、暗転「まだだ！」から客を引き直す */
+      setTimeout(() => {
+        const ov = $("gijiren-overlay");
+        ov.querySelector(".txt").textContent = "まだだ！";
+        ov.classList.add("on");
+        sfx.gijiren(); sfx.atsui();
+        flashScreen(3, 0.9);
+        $("order-msg").innerHTML = "<b>まだだ！</b>客が引き直される……！";
+        setTimeout(() => {
+          ov.classList.remove("on");
+          ov.querySelector(".txt").textContent = "もう一回！";
+          const hit = pickWeighted(REVIVAL_TABLE);
+          results[0] = CUSTOMERS.find(c => c.id === hit.id);
+          idx[0] = REEL_LISTS[0].indexOf(results[0]);
+          chanceHit = (results[0].id === "yopparai" && results[1].id === "susukino");
+          for (let i = 0; i < 3; i++) $("reel-" + i).classList.remove("stopped");
+          $("lamp").className = "on" + (results[0].id === "lucky" ? " lucky" : "");
+          sfx.reelStart(); sfx.reelLoopStart(2600);
+          flashScreen(2, 0.8);
+          let done = 0;
+          for (let i = 0; i < 3; i++)
+            spinReel(i, idx[i], 1300 + i * 550, () => {
+              if (++done < 3) return;
+              sfx.reelLoopStop();
+              const c = results[0];
+              if (c.id === "lucky") { $("lamp").className = "on lucky"; sfx.lamp(); flashScreen(4, 0.95); }
+              else if (c.id === "kami") { $("lamp").className = "on"; sfx.lamp(); flashScreen(3, 0.85); }
+              $("order-msg").innerHTML = "<b>復活！！</b>客は<b>" + c.name + "</b>だ！配達だ！";
+              sfx.confirm(); sfx.chance();
+              if (chanceHit) setTimeout(() => {
+                $("order-msg").innerHTML = "<b>チャンス目成立！！</b>次回は神客の気配……！";
+              }, 900);
+              setTimeout(showScene, chanceHit ? 1900 : 1100);
+            });
+        }, 1000);
+      }, 850);
+    } else if (gijiren) {
       /* 擬似連：暗転して再回転（結果は変わらない） */
       setTimeout(() => {
         const ov = $("gijiren-overlay");
@@ -1122,7 +1163,55 @@ function spinMain() {
 /* 彼女のカットイン：種類で期待度が変わる。
    玄関＝チャンス / すりガラス＝激アツ / ベッド＝ラッキー確定級。
    神客以上確定回は確率アップ、ハズレ確定回でもたまに出して煽る（確率は表示しない） */
+/* カットインの絵：顔・肩・脚のアップを拡大クロップで大きく出す。
+   顔アップ（luckyFace）を主役に、タオル・キャミ・ベッド・膝立ちを切り取る */
+const CUTIN_SHOTS = [
+  [ { img:"luckyFace",  pos:"50% 30%", scale:1.15 },
+    { img:"luckyTowel", pos:"50% 14%", scale:2.0 },
+    { img:"luckyCami",  pos:"50% 16%", scale:2.0 },
+    { img:"luckyShirt", pos:"50% 18%", scale:1.9 } ],
+  [ { img:"luckyFace",  pos:"50% 28%", scale:1.3 },
+    { img:"luckyTowel", pos:"50% 30%", scale:2.2 },
+    { img:"roomShower", pos:"50% 35%", scale:1.35 } ],
+  [ { img:"luckyFace",  pos:"50% 30%", scale:1.45 },
+    { img:"roomBed1",   pos:"50% 24%", scale:1.9 },
+    { img:"roomBed2",   pos:"50% 72%", scale:1.8 },
+    { img:"roomBed3",   pos:"50% 28%", scale:1.9 },
+    { img:"roomBed3",   pos:"50% 68%", scale:1.8 } ],
+];
+function showCutin(level, tag, finale) {
+  const shots = CUTIN_SHOTS[level];
+  const shot = shots[Math.floor(Math.random() * shots.length)];
+  const ov = $("cutin"), im = $("cutin-img");
+  im.src = IMGS[shot.img];
+  im.style.objectPosition = shot.pos;
+  im.style.transform = "scale(" + shot.scale + ")";
+  $("cutin-tag").textContent = tag;
+  ov.className = "on" + (level === 2 ? " lucky" : level === 1 ? " atsui" : "");
+  sfx.cutin(level);
+  if (level >= 1) flashScreen(level === 2 ? 3 : 2, 0.7);
+  if (finale) {
+    /* 3連続の締め：激アツ確定級（ピンク＋フラッシュ＋甘いベル連打） */
+    document.body.classList.add("pink");
+    flashScreen(6, 0.95);
+    sfx.sweet(); sfx.bokki(); sfx.chance();
+    spawnHearts($("cabinet"), 26);
+    setTimeout(() => document.body.classList.remove("pink"), 1600);
+  }
+  setTimeout(() => { ov.className = ""; }, 1000);
+}
 function scheduleCutin(cust, boost) {
+  const bigWin = (cust.id === "lucky" || cust.id === "kami");
+  /* 連続パターン：玄関→すりガラス→ベッドと段階が上がる3連続。
+     神客以上確定回・ラッキー確定回に寄せる（確率は表示しない） */
+  const tripleP = cust.id === "lucky" ? 0.45 : cust.id === "kami" ? 0.3 : 0;
+  if (bigWin && Math.random() < tripleP * (boost ? 1.4 : 1)) {
+    const t0 = 650 + Math.random() * 500;
+    setTimeout(() => showCutin(0, "チャンス！？", false), t0);
+    setTimeout(() => showCutin(1, "激アツ！？", false), t0 + 1150);
+    setTimeout(() => showCutin(2, "激アツ確定！！", true), t0 + 2300);
+    return;
+  }
   let level = -1;   /* -1=なし 0=玄関 1=すりガラス 2=ベッド */
   const r = Math.random() * (boost ? 0.5 : 1);   /* 最後の配達はカットイン確率アップ */
   if (cust.id === "lucky")      { if (r < 0.75) level = 2; }
@@ -1130,20 +1219,8 @@ function scheduleCutin(cust, boost) {
   else if (cust.bad)            { if (r < 0.1) level = 0; }
   else                          { if (r < 0.15) level = 0; }
   if (level < 0) return;
-  const genkan = ["luckyShirt","luckyRobeFull","luckyDoor","luckyTowel","luckyCami"];
-  const img = level === 2 ? ["roomBed1","roomBed2","roomBed3"][Math.floor(Math.random()*3)]
-            : level === 1 ? "roomShower"
-            : genkan[Math.floor(Math.random() * genkan.length)];
   const tag = level === 2 ? "！！" : level === 1 ? "激アツ！？" : "チャンス！？";
-  setTimeout(() => {
-    const ov = $("cutin");
-    $("cutin-img").src = IMGS[img];
-    $("cutin-tag").textContent = tag;
-    ov.className = "on" + (level === 2 ? " lucky" : level === 1 ? " atsui" : "");
-    sfx.cutin(level);
-    if (level >= 1) flashScreen(level === 2 ? 3 : 2, 0.7);
-    setTimeout(() => { ov.className = ""; }, 1000);
-  }, 650 + Math.random() * 1900);
+  setTimeout(() => showCutin(level, tag, false), 650 + Math.random() * 1900);
 }
 function startReach() {
   document.body.classList.add("reach");
