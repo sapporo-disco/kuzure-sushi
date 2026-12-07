@@ -165,6 +165,23 @@
     50% { transform:translate3d(-20px,55dvh,0) rotate(180deg); }
     75% { transform:translate3d(22px,82dvh,0) rotate(270deg); }
     100% { transform:translate3d(-14px,112dvh,0) rotate(360deg); } }
+  /* ホワイトアウト復活：画面全体が真っ白に吹雪いて何も見えなくなる */
+  #whiteout-overlay { position:fixed; inset:0; z-index:55; overflow:hidden; pointer-events:none;
+    background:radial-gradient(circle at 50% 45%, #ffffff 55%, #dfe9f5 100%);
+    opacity:0; transition:opacity .35s; display:flex; align-items:center; justify-content:center; }
+  #whiteout-overlay.on { opacity:1; }
+  #whiteout-overlay.clearing { opacity:0; transition:opacity .9s; }
+  #whiteout-overlay .gust { position:absolute; left:-60px; color:#fff; line-height:1;
+    text-shadow:0 0 10px rgba(160,195,235,.9), 0 0 26px rgba(160,195,235,.7);
+    animation:gustblow linear forwards; will-change:transform; }
+  @keyframes gustblow {
+    0% { transform:translate3d(-60px,0,0) rotate(0deg); }
+    50% { transform:translate3d(55vw,-6dvh,0) rotate(240deg); }
+    100% { transform:translate3d(115vw,4dvh,0) rotate(520deg); } }
+  #whiteout-overlay .txt { position:relative; z-index:2; text-align:center;
+    font-size:min(52px,13vw); font-weight:900; letter-spacing:.08em; color:#33506e; white-space:nowrap;
+    text-shadow:0 0 26px #fff, 0 0 60px rgba(160,195,235,.95), 0 4px 0 rgba(120,160,205,.55); }
+  #whiteout-overlay.on .txt { animation:bannerpop .45s cubic-bezier(.2,1.6,.4,1) both; }
   #flash-overlay { position:fixed; inset:0; z-index:60; background:#fff; opacity:0;
     pointer-events:none; }
   #pink-overlay { position:fixed; inset:0; z-index:39; pointer-events:none; opacity:0;
@@ -495,6 +512,7 @@
 <div id="bokki-overlay"><div class="txt">勃起揃い！<br>チャンス！</div></div>
 <div id="last-overlay"><div class="txt">最後の配達！</div></div>
 <div id="revival-overlay"><div class="txt">終了……</div></div>
+<div id="whiteout-overlay"><div class="txt">ホワイトアウト！！</div></div>
 <div id="cutin"><div class="band"><img id="cutin-img" alt=""><div class="tag" id="cutin-tag"></div></div></div>
 <!-- 場面オーバーレイ -->
 <div id="scene"><div class="frame" id="scene-frame"></div></div>
@@ -691,6 +709,7 @@ const sfx = {
     } catch(e) { /* 音声が使えない環境では無言で素通り */ }
   },
   shoutSukebe() { this._shoutText = "スケベ！"; this.shoutLucky(); this._shoutText = null; },
+  shoutChance() { this._shoutText = "チャンス！"; this.shoutLucky(); this._shoutText = null; },
   pinpon() { tone(880, 0, .35, "sine", .34); tone(659, .22, .55, "sine", .34);
              tone(1760, 0, .2, "sine", .14); tone(1319, .22, .4, "sine", .12); },
   cutin(level) { noiseBurst(.34, .3, 5200); tone(600, 0, .3, "sawtooth", .12, 2400);
@@ -759,6 +778,9 @@ const sfx = {
   sweet()  { [1568,2093,2637,3136,2637,3520].forEach((f,i)=>sfx.bell(f, i*.11)); },
   snow() { noiseBurst(2.4, .035, 900); noiseBurst(2.0, .025, 600);
            [2637,3136,3520,2637].forEach((f,i)=>sfx.bell(f, .3 + i*.55)); },
+  whiteout() { noiseBurst(2.8, .5, 380); noiseBurst(2.4, .38, 850);
+               noiseBurst(1.9, .28, 1700); noiseBurst(1.4, .18, 3000);
+               tone(90, 0, 2.4, "sine", .3, 46); },
   sleepBell() { tone(1568, 0, 1.6, "sine", .07); tone(3136, 0, .9, "sine", .018); },
   heartPop(){ const f = 1175+Math.random()*700; tone(f, 0, .26, "sine", .13, f*1.5);
               sfx.bell(f*2, .04); },
@@ -1123,7 +1145,66 @@ function spinMain() {
     endReach();
     $("order-msg").innerHTML = "メモは「<b>" + results[2].name + "</b>」。配達だ！";
     sfx.confirm();
-    if (results[0].bad && Math.random() < 1/3) {
+    const revivalRespin = (label) => {
+      /* 客を引き直して3リール再回転（復活先は表示しない） */
+      const hit = pickWeighted(REVIVAL_TABLE);
+      results[0] = CUSTOMERS.find(c => c.id === hit.id);
+      idx[0] = REEL_LISTS[0].indexOf(results[0]);
+      chanceHit = (results[0].id === "yopparai" && results[1].id === "susukino");
+      for (let i = 0; i < 3; i++) $("reel-" + i).classList.remove("stopped");
+      $("lamp").className = "on" + (results[0].id === "lucky" ? " lucky" : "");
+      sfx.reelStart(); sfx.reelLoopStart(2600);
+      flashScreen(2, 0.8);
+      let done = 0;
+      for (let i = 0; i < 3; i++)
+        spinReel(i, idx[i], 1300 + i * 550, () => {
+          if (++done < 3) return;
+          sfx.reelLoopStop();
+          const c = results[0];
+          if (c.id === "lucky") { $("lamp").className = "on lucky"; sfx.lamp(); flashScreen(4, 0.95); }
+          else if (c.id === "kami") { $("lamp").className = "on"; sfx.lamp(); flashScreen(3, 0.85); }
+          $("order-msg").innerHTML = "<b>" + label + "</b>客は<b>" + c.name + "</b>だ！配達だ！";
+          sfx.confirm(); sfx.chance();
+          if (chanceHit) setTimeout(() => {
+            $("order-msg").innerHTML = "<b>チャンス目成立！！</b>次回は神客の気配……！";
+            sfx.shoutChance();
+          }, 900);
+          setTimeout(showScene, chanceHit ? 1900 : 1100);
+        });
+    };
+    if (results[0].bad && Math.random() < 0.1) {
+      /* ホワイトアウト復活：10回に1回、真っ白に吹雪いて客を引き直す。
+         既存の復活（3回に1度）と重なったらこちらを優先し、二重に回さない */
+      setTimeout(() => {
+        const ov = $("whiteout-overlay");
+        ov.querySelectorAll(".gust").forEach(g => g.remove());
+        for (let i = 0; i < 90; i++) {
+          const g = document.createElement("div");
+          g.className = "gust";
+          g.textContent = Math.random() < 0.5 ? "❄" : "●";
+          g.style.top = (Math.random() * 100) + "%";
+          g.style.fontSize = (12 + Math.random() * 30) + "px";
+          g.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+          g.style.animationDuration = (0.7 + Math.random() * 0.9) + "s";
+          g.style.animationDelay = (Math.random() * 1.1) + "s";
+          ov.appendChild(g);
+        }
+        ov.classList.remove("clearing");
+        ov.classList.add("on");
+        sfx.whiteout(); sfx.shoutChance();
+        $("order-msg").innerHTML = "<b>ホワイトアウト！！</b>前が見えない……！";
+        setTimeout(() => {
+          ov.classList.add("clearing");
+          ov.classList.remove("on");
+          $("order-msg").innerHTML = "吹雪が晴れてきた……客が引き直される！";
+          setTimeout(() => {
+            ov.classList.remove("clearing");
+            ov.querySelectorAll(".gust").forEach(g => g.remove());
+            revivalRespin("ホワイトアウトから復活！！");
+          }, 900);
+        }, 2000);
+      }, 850);
+    } else if (results[0].bad && Math.random() < 1/3) {
       /* ハズレ復活再回転：3回に1度、暗転「まだだ！」から客を引き直す */
       setTimeout(() => {
         const ov = $("gijiren-overlay");
@@ -1135,29 +1216,7 @@ function spinMain() {
         setTimeout(() => {
           ov.classList.remove("on");
           ov.querySelector(".txt").textContent = "もう一回！";
-          const hit = pickWeighted(REVIVAL_TABLE);
-          results[0] = CUSTOMERS.find(c => c.id === hit.id);
-          idx[0] = REEL_LISTS[0].indexOf(results[0]);
-          chanceHit = (results[0].id === "yopparai" && results[1].id === "susukino");
-          for (let i = 0; i < 3; i++) $("reel-" + i).classList.remove("stopped");
-          $("lamp").className = "on" + (results[0].id === "lucky" ? " lucky" : "");
-          sfx.reelStart(); sfx.reelLoopStart(2600);
-          flashScreen(2, 0.8);
-          let done = 0;
-          for (let i = 0; i < 3; i++)
-            spinReel(i, idx[i], 1300 + i * 550, () => {
-              if (++done < 3) return;
-              sfx.reelLoopStop();
-              const c = results[0];
-              if (c.id === "lucky") { $("lamp").className = "on lucky"; sfx.lamp(); flashScreen(4, 0.95); }
-              else if (c.id === "kami") { $("lamp").className = "on"; sfx.lamp(); flashScreen(3, 0.85); }
-              $("order-msg").innerHTML = "<b>復活！！</b>客は<b>" + c.name + "</b>だ！配達だ！";
-              sfx.confirm(); sfx.chance();
-              if (chanceHit) setTimeout(() => {
-                $("order-msg").innerHTML = "<b>チャンス目成立！！</b>次回は神客の気配……！";
-              }, 900);
-              setTimeout(showScene, chanceHit ? 1900 : 1100);
-            });
+          revivalRespin("復活！！");
         }, 1000);
       }, 850);
     } else if (gijiren) {
@@ -1178,7 +1237,7 @@ function spinMain() {
       }, 800);
     } else if (chanceHit) {
       $("order-msg").innerHTML = "<b>チャンス目成立！！</b>次回は神客の気配……！";
-      sfx.chance();
+      sfx.chance(); sfx.shoutChance();
       setTimeout(showScene, 1100);
     } else {
       setTimeout(showScene, 950);
@@ -1241,7 +1300,7 @@ function showCutin(level, tag, finale) {
     /* 3連続の締め：激アツ確定級（ピンク＋フラッシュ＋甘いベル連打） */
     document.body.classList.add("pink");
     flashScreen(6, 0.95);
-    sfx.sweet(); sfx.bokki(); sfx.chance();
+    sfx.sweet(); sfx.bokki(); sfx.chance(); sfx.shoutChance();
     spawnHearts($("cabinet"), 26);
     setTimeout(() => document.body.classList.remove("pink"), 1600);
   }
