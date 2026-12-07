@@ -82,10 +82,40 @@
   .reel.spinning img, .reel.spinning .memo-card { filter:blur(2.5px) brightness(1.25); transform:scale(1.06); }
   .reel.stopped { border-color:#ffd94d; box-shadow:0 0 18px rgba(255,217,77,.55); }
   .reel.stopped .sym-name { color:#ffd94d; }
-  .stop-btn { padding:13px 0; font-size:17px; font-weight:900; letter-spacing:.2em; border-radius:12px;
-    color:#fff; background:linear-gradient(180deg,#e63b4e,#b3122a); box-shadow:0 4px 0 #6d0a18; }
-  .stop-btn:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 #6d0a18; }
-  .stop-btn:disabled { filter:grayscale(.85) brightness(.55); box-shadow:none; }
+  /* スロット台の物理ボタン：丸く大きく、押し込むと沈む。押せる間は光り、止めたら暗くなる */
+  .reel-col { align-items:center; }
+  .reel-col .reel, .reel-col .reel-label { width:100%; }
+  .stop-btn { width:min(86px,24vw); aspect-ratio:1/1; border-radius:50%; margin-top:4px;
+    font-size:30px; font-weight:900; letter-spacing:.05em; color:#fff;
+    text-shadow:0 2px 3px rgba(0,0,0,.55);
+    background:radial-gradient(circle at 35% 27%, #ffb3c1 0%, #fb5e7e 30%, #e0113c 62%, #9c0b28 100%);
+    border:3px solid #6d0a1e;
+    box-shadow:0 8px 0 #5c0a18, 0 14px 24px rgba(0,0,0,.6),
+      inset 0 4px 7px rgba(255,255,255,.6), inset 0 -10px 16px rgba(0,0,0,.38),
+      0 0 0 5px #232d3f, 0 0 0 8px #54637c, 0 0 0 9px #141b28;
+    transition:transform .05s, box-shadow .05s, filter .18s;
+    touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  .stop-btn:not(:disabled) { animation:stopglow .45s infinite alternate; }
+  @keyframes stopglow {
+    from { filter:brightness(1);
+      box-shadow:0 8px 0 #5c0a18, 0 14px 24px rgba(0,0,0,.6),
+        inset 0 4px 7px rgba(255,255,255,.6), inset 0 -10px 16px rgba(0,0,0,.38),
+        0 0 0 5px #232d3f, 0 0 0 8px #54637c, 0 0 0 9px #141b28,
+        0 0 18px 4px rgba(255,45,110,.55); }
+    to { filter:brightness(1.28);
+      box-shadow:0 8px 0 #5c0a18, 0 14px 24px rgba(0,0,0,.6),
+        inset 0 4px 7px rgba(255,255,255,.75), inset 0 -10px 16px rgba(0,0,0,.3),
+        0 0 0 5px #232d3f, 0 0 0 8px #7d8dab, 0 0 0 9px #141b28,
+        0 0 34px 10px rgba(255,45,110,.9); } }
+  .stop-btn:active:not(:disabled) { transform:translateY(7px); animation:none; filter:brightness(1.1);
+    box-shadow:0 1px 0 #5c0a18, 0 5px 12px rgba(0,0,0,.55),
+      inset 0 3px 9px rgba(0,0,0,.45), inset 0 -4px 8px rgba(255,255,255,.25),
+      0 0 0 5px #232d3f, 0 0 0 8px #54637c, 0 0 0 9px #141b28,
+      0 0 22px 6px rgba(255,45,110,.7); }
+  .stop-btn:disabled { filter:grayscale(.9) brightness(.42); color:#aeb8c8; cursor:default;
+    box-shadow:0 5px 0 #1c2331, 0 9px 16px rgba(0,0,0,.5),
+      inset 0 3px 6px rgba(255,255,255,.18), inset 0 -8px 13px rgba(0,0,0,.5),
+      0 0 0 5px #1a2231, 0 0 0 8px #333f55, 0 0 0 9px #10151f; }
   #order-msg { text-align:center; min-height:52px; margin-top:14px; font-size:16.5px; line-height:1.6; color:#dbe3f0; }
   #order-msg b { color:#ffd94d; }
 
@@ -185,17 +215,17 @@
       <div class="reel-col">
         <div class="reel-label">客</div>
         <div class="reel" id="reel-0"></div>
-        <button class="stop-btn" id="stop-0" disabled>止める</button>
+        <button class="stop-btn" id="stop-0" disabled aria-label="リールを止める">止</button>
       </div>
       <div class="reel-col">
         <div class="reel-label">住所</div>
         <div class="reel" id="reel-1"></div>
-        <button class="stop-btn" id="stop-1" disabled>止める</button>
+        <button class="stop-btn" id="stop-1" disabled aria-label="リールを止める">止</button>
       </div>
       <div class="reel-col">
         <div class="reel-label">メモ</div>
         <div class="reel" id="reel-2"></div>
-        <button class="stop-btn" id="stop-2" disabled>止める</button>
+        <button class="stop-btn" id="stop-2" disabled aria-label="リールを止める">止</button>
       </div>
     </div>
     <p id="order-msg"></p>
