@@ -104,8 +104,11 @@
   .sym { position:relative; overflow:hidden; width:100%; min-width:0; max-width:100%; border-bottom:2px solid rgba(30,30,40,.35); background:#222; }
   .sym img { width:100%; height:100%; object-fit:cover; display:block; }
   .sym .sym-name { position:absolute; left:0; right:0; bottom:0; padding:12px 2px 4px; text-align:center;
-    font-size:min(13.5px,2.8vw); font-weight:900; color:#fff; line-height:1.25; white-space:nowrap; overflow:hidden;
+    font-size:min(13.5px,2.8vw); font-weight:900; color:#fff; line-height:1.25;
+    white-space:normal; overflow-wrap:anywhere; overflow:hidden;
     background:linear-gradient(180deg,transparent,rgba(0,0,0,.88)); text-shadow:0 2px 6px #000; }
+  /* 長いラベル（雪に埋もれた一軒家・ヒョウ柄おばさん等）は小さくして全部収める */
+  .sym .sym-name.long { font-size:min(11.5px,2.3vw); }
   .sym .memo-card { width:100%; max-width:100%; min-width:0; height:100%; display:flex; align-items:center; justify-content:center;
     text-align:center; padding:6px 3px; font-size:min(16.5px,4vw); font-weight:900; line-height:1.4; overflow:hidden; overflow-wrap:anywhere;
     background:repeating-linear-gradient(180deg,#fdf6d8 0 24px,#f3e9bd 24px 25px); color:#33301c; }
@@ -358,7 +361,8 @@
     #order-msg { min-height:34px; font-size:13px; margin-top:4px; }
     #spin-btn { width:min(104px,18dvh); height:min(104px,18dvh); font-size:23px; }
     #lever { height:min(74px,12dvh); }
-    .sym .sym-name { font-size:12px; }
+    .sym .sym-name { font-size:min(12px,2.6vw); }
+    .sym .sym-name.long { font-size:min(11px,2.2vw); }
     .sym .memo-card { font-size:14px; }
   }
   /* スケベ図柄 */
@@ -710,6 +714,7 @@ const sfx = {
   },
   shoutSukebe() { this._shoutText = "スケベ！"; this.shoutLucky(); this._shoutText = null; },
   shoutChance() { this._shoutText = "チャンス！"; this.shoutLucky(); this._shoutText = null; },
+  shoutLast() { this._shoutText = "ラスト！"; this.shoutLucky(); this._shoutText = null; },
   pinpon() { tone(880, 0, .35, "sine", .34); tone(659, .22, .55, "sine", .34);
              tone(1760, 0, .2, "sine", .14); tone(1319, .22, .4, "sine", .12); },
   cutin(level) { noiseBurst(.34, .3, 5200); tone(600, 0, .3, "sawtooth", .12, 2400);
@@ -872,7 +877,7 @@ function symbolHTML(reelIdx, item) {
   if (item.id === "sukebe") return '<div class="sym"><div class="sukebe-card">スケベ</div></div>';
   if (reelIdx === 2) return '<div class="sym"><div class="memo-card">' + item.name + '</div></div>';
   return '<div class="sym"><img src="' + IMGS[item.img] + '" alt="">' +
-         '<div class="sym-name">' + item.name + '</div></div>';
+         '<div class="sym-name' + (item.name.length >= 7 ? ' long' : '') + '">' + item.name + '</div></div>';
 }
 function buildStrips() {
   for (let i = 0; i < 3; i++) {
@@ -1006,6 +1011,7 @@ function spin() {
     const ov = $("last-overlay");
     ov.querySelector(".txt").textContent = jobIndex >= TOTAL_JOBS ? "継続の配達！" : "最後の配達！";
     ov.classList.add("on");
+    if (jobIndex < TOTAL_JOBS) sfx.shoutLast();   /* 10回目「最後の配達！」と同時に叫ぶ */
     $("lamp").className = "on lucky";
     sfx.atsui(); sfx.fanfare();
     flashScreen(3, 0.9);
