@@ -163,7 +163,16 @@
   body.gold #pink-overlay { opacity:1;
     background:radial-gradient(circle at 50% 42%, rgba(255,215,90,.08) 30%, rgba(255,180,0,.42) 100%);
     box-shadow:inset 0 0 90px 30px rgba(255,180,0,.6); }
-  body.pink #lamp, body.continuing #lamp { color:#fff;
+  /* ボーナス継続中：ピンク背景を維持（勃起=小ボーナス／スケベ=大当たり） */
+  body.bonus #pink-overlay { opacity:1; }
+  body.bonus #continue-badge { display:block; letter-spacing:.08em; font-size:14px; }
+  body.bonus-sukebe #cabinet { animation:atsuirainbow .32s infinite alternate; }
+  #cabinet .coin { position:absolute; top:-46px; z-index:30; border-radius:50%; pointer-events:none;
+    display:flex; align-items:center; justify-content:center; font-weight:900; color:#7a5200;
+    background:radial-gradient(circle at 35% 30%, #fff3b0, #ffd94d 45%, #d99a06 85%);
+    border:2px solid #a87408; box-shadow:0 3px 10px rgba(0,0,0,.45);
+    animation:coinfall linear forwards; }
+  body.pink #lamp, body.continuing #lamp, body.bonus #lamp { color:#fff;
     background:radial-gradient(circle at 50% 40%, #ffc2da, #ff5c9e 55%, #e6006e);
     border-color:#ffe0ee; box-shadow:0 0 44px 12px rgba(255,80,160,.9), inset 0 0 18px rgba(255,255,255,.6); }
   .heart { position:absolute; bottom:-40px; z-index:6; pointer-events:none; color:#ff5c9e;
@@ -756,7 +765,9 @@ const sfx = {
 /* ===== 状態 ===== */
 let jobIndex = 0, totalEarn = 0, records = [], prevCustId = null;
 let continueMode = false, chainCount = 0, maxChain = 0, pendingContinue = false, chanceHit = false;
-let bokkiCount = 0, sukebeCount = 0, bokkiBoostNext = false, bokkiBoostActive = false;
+let bokkiCount = 0, sukebeCount = 0;
+let bonus = null;               /* {kind:"bokki"|"sukebe", remaining:n} ボーナス継続中 */
+let bonusUsedThisSpin = false;  /* 今回の配達がボーナス対象か */
 let extraJob = false, revivalPending = false;   /* 10回目ハズレ時の復活で11件目 */
 const totalJobs = () => TOTAL_JOBS + (extraJob ? 1 : 0);
 const isFinalSpin = () => jobIndex >= TOTAL_JOBS - 1;   /* 10回目と継続11件目 */
@@ -764,13 +775,20 @@ const isFinalSpin = () => jobIndex >= TOTAL_JOBS - 1;   /* 10回目と継続11�
 const CONTINUE_TABLE = [
   { id:"lucky", p:3 }, { id:"kami", p:40 }, { id:"yopparai", p:30 }, { id:"futsuu", p:27 },
 ];
-/* 勃起揃いの次回だけ：継続テーブル＋ラッキー増量（表示しない） */
+/* 勃起揃い＝小ボーナス：3回、継続テーブル＋ラッキー増量（表示しない） */
 const BOKKI_TABLE = [
   { id:"lucky", p:10 }, { id:"kami", p:40 }, { id:"yopparai", p:30 }, { id:"futsuu", p:20 },
 ];
+/* スケベ揃い＝大当たり：5回、ラッキー確率をさらに上げる（表示しない） */
+const SUKEBE_TABLE = [
+  { id:"lucky", p:20 }, { id:"kami", p:45 }, { id:"yopparai", p:25 }, { id:"futsuu", p:10 },
+];
+const BONUS_SPINS = { bokki:3, sukebe:5 };
+const bonusLabel = () => !bonus ? "" :
+  (bonus.kind === "bokki" ? "勃起継続（小ボーナス）" : "スケベ継続（大当たり）");
 function pickCustomer() {
-  if (bokkiBoostActive) {
-    const hit = pickWeighted(BOKKI_TABLE);
+  if (bonus && bonus.remaining > 0) {
+    const hit = pickWeighted(bonus.kind === "sukebe" ? SUKEBE_TABLE : BOKKI_TABLE);
     return CUSTOMERS.find(c => c.id === hit.id);
   }
   if (!continueMode) return pickWeighted(CUSTOMERS);
@@ -778,11 +796,17 @@ function pickCustomer() {
   return CUSTOMERS.find(c => c.id === hit.id);
 }
 function updateContinueUI() {
-  document.body.classList.toggle("continuing", continueMode);
-  if (continueMode) {
+  document.body.classList.toggle("continuing", continueMode || !!bonus);
+  document.body.classList.toggle("bonus", !!bonus);
+  document.body.classList.toggle("bonus-sukebe", !!bonus && bonus.kind === "sukebe");
+  if (bonus) {
+    /* カウントダウン表示：残り3回→2回→1回 */
+    $("continue-badge").textContent =
+      bonusLabel() + " 残り" + Math.max(1, bonus.remaining) + "回";
+  } else if (continueMode) {
     $("continue-badge").textContent = "継続中 " + chainCount + "連チャン目";
-    if (!$("lamp").className) $("lamp").className = "on";
   }
+  if ((continueMode || bonus) && !$("lamp").className) $("lamp").className = "on";
 }
 let results = [null,null,null], spinning = false;
 let heartTimer = null, typeTimer = null, countTimer = null;
@@ -820,14 +844,16 @@ function buildStrips() {
   layoutReels();
 }
 function layoutReels() {
-  /* 窓の高さはflexで画面高に連動。図柄の高さ＝窓の高さ÷3 */
-  const h = $("reel-0").clientHeight || 360;
-  symH = Math.max(48, Math.floor(h / 3));
+  /* 窓の高さはflexで画面高に連動。図柄の高さ＝窓の高さ÷3（切り捨てない。
+     切り捨てると3段合計が窓より短くなり、中央段がペイラインからズレる） */
+  const h = $("reel-0").clientHeight;
+  symH = h > 0 ? h / 3 : 120;
   document.querySelectorAll(".sym").forEach(el => { el.style.height = symH + "px"; });
   for (let i = 0; i < 3; i++) applyReelPos(i, reelPos[i], 0);
   const win = $("reel-window"), pay = $("payline");
-  const reelTop = $("reel-0").offsetTop;
-  pay.style.top = (reelTop + symH * 1.5) + "px";
+  const wr = win.getBoundingClientRect(), rr = $("reel-0").getBoundingClientRect();
+  /* ペイライン＝中央段の中心。枠線分(clientTop)を引いて実測で合わせる */
+  pay.style.top = (rr.top - wr.top - win.clientTop + symH * 1.5) + "px";
 }
 function applyReelPos(i, pos, blur) {
   /* pos=中央ラインに来る図柄の通し番号。窓中央に合わせる */
@@ -837,6 +863,18 @@ function applyReelPos(i, pos, blur) {
   strip.style.filter = blur > 0.3 ? "blur(" + Math.min(5, blur) + "px) brightness(1.25)" : "";
 }
 window.addEventListener("resize", () => { if ($("game").classList.contains("active")) layoutReels(); });
+/* 継続バッジの表示切替などでリール窓の高さが変わったら即再計算する。
+   これがないと図柄の高さが古いまま残り、停止位置が縦にズレる */
+if (window.ResizeObserver) {
+  let lastReelH = 0;
+  new ResizeObserver(() => {
+    const h = $("reel-0").clientHeight;
+    if (h > 0 && Math.abs(h - lastReelH) > 0.5) {
+      lastReelH = h;
+      if ($("game").classList.contains("active")) layoutReels();
+    }
+  }).observe($("reel-0"));
+}
 
 function updateHUD() {
   $("hud-count").textContent = Math.min(jobIndex + 1, totalJobs()) + " / " + totalJobs();
@@ -846,9 +884,9 @@ function updateHUD() {
 function startDay() {
   jobIndex = 0; totalEarn = 0; records = []; prevCustId = null; spinning = false;
   continueMode = false; chainCount = 0; maxChain = 0; pendingContinue = false;
-  bokkiCount = 0; sukebeCount = 0; bokkiBoostNext = false; bokkiBoostActive = false;
+  bokkiCount = 0; sukebeCount = 0; bonus = null; bonusUsedThisSpin = false;
   extraJob = false; revivalPending = false;
-  document.body.classList.remove("continuing");
+  document.body.classList.remove("continuing","bonus","bonus-sukebe","pink","gold");
   showScreen("game");
   layoutReels();
   updateHUD();
@@ -890,6 +928,7 @@ function spinReel(i, targetIdx, duration, onDone) {
   function frame(now) {
     const t = Math.min(1, (now - t0) / duration);
     const pos = startPos + dist * ease(t);
+    reelPos[i] = pos;   /* 表示中の位置を常に保持（高さ変化時の再配置用） */
     const vel = dist * (1 - t) * (1 - t);        /* 速度の目安 */
     applyReelPos(i, pos, vel * 0.55);
     const cur = Math.floor(pos);
@@ -919,6 +958,8 @@ function spin() {
   setTimeout(() => lever.classList.remove("pulled"), 340);
   setSpinReady(false);
   resetCabinet();
+  layoutReels();        /* 回転前に現在の窓高さで図柄高さを確定させる */
+  updateContinueUI();
   if (isFinalSpin()) {
     /* 10回目（と継続11件目）は演出を強めに */
     const ov = $("last-overlay");
@@ -931,11 +972,12 @@ function spin() {
   }
   /* 勃起揃い・スケベ揃いの特別抽選（別々・表示しない）。
      当たると演出後に抽選し直して通常通り進む */
-  if (Math.random() < 0.01) { bokkiCount++; spinAlign("bokki"); return; }
-  if (Math.random() < 0.01) { sukebeCount++; spinAlign("sukebe"); return; }
+  if (Math.random() < 0.01) { spinAlign("bokki"); return; }
+  if (Math.random() < 0.01) { spinAlign("sukebe"); return; }
   spinMain();
 }
 function spinAlign(kind) {
+  if (kind === "bokki") bokkiCount++; else sukebeCount++;
   const word = kind === "bokki" ? "勃起" : "スケベ";
   const off = kind === "bokki" ? 0 : 1;   /* ストリップ末尾：勃起、その次がスケベ */
   const targetIdx = REEL_LISTS.map(list => list.length + off);
@@ -952,29 +994,48 @@ function spinAlign(kind) {
     $("order-msg").innerHTML = "<b>" + word + "が2つ！！</b>最後のメモだ……！";
   });
   spinReel(2, targetIdx[2], 4200, () => {
-    /* 揃い確定：次回は継続テーブル確定＋ラッキー確率アップ */
-    bokkiBoostNext = true;
+    /* 揃い確定：ボーナス継続モードへ。
+       勃起＝小ボーナス3回／スケベ＝大当たり5回（格上：虹色の縁・演出増量） */
+    const total = BONUS_SPINS[kind];
+    const prevLeft = bonus ? bonus.remaining : 0;
+    const newKind = (kind === "sukebe" || !bonus || bonus.kind === "bokki")
+      ? kind : bonus.kind;   /* スケベ継続中に勃起が出ても大当たりを維持 */
+    bonus = { kind:newKind, remaining: Math.max(prevLeft, total) };
     document.body.classList.add("pink");
+    updateContinueUI();      /* ピンク背景＋カウントダウン表示開始 */
     $("lamp").className = "on lucky";
-    flashScreen(7, 0.95);
-    sfx.bokki(); sfx.sweet(); sfx.coin();
-    if (kind === "sukebe") sfx.shoutSukebe();
-    $("bokki-overlay").querySelector(".txt").innerHTML = word + "揃い！<br>チャンス！";
+    if (kind === "sukebe") {
+      flashScreen(12, 0.98);
+      sfx.bokki(); sfx.sweet(); sfx.coin(); sfx.fanfare();
+      sfx.shoutSukebe();
+      spawnConfetti($("cabinet"), 170, ["#ff5c9e","#ff9ec4","#ffc2da","#ff2d6e","#fff0f6","#ffd94d"]);
+      spawnCoins($("cabinet"), 44);
+      spawnHearts($("cabinet"), 34);
+    } else {
+      flashScreen(7, 0.95);
+      sfx.bokki(); sfx.sweet(); sfx.coin();
+      spawnConfetti($("cabinet"), 90, ["#ff5c9e","#ff9ec4","#ffc2da","#ff2d6e","#fff0f6"]);
+      spawnHearts($("cabinet"), 20);
+    }
+    $("bokki-overlay").querySelector(".txt").innerHTML =
+      word + "揃い！<br>" + (kind === "bokki" ? "小ボーナス！" : "大当たり！");
     $("bokki-overlay").classList.add("on");
-    $("order-msg").innerHTML = "<b>" + word + "揃い！！</b>次回は神客の気配が濃い……！";
+    $("order-msg").innerHTML = "<b>" + word + "揃い！！" +
+      (kind === "bokki" ? "小ボーナス" : "大当たり") + "！</b>" +
+      bonusLabel() + "、残り" + bonus.remaining + "回、確率アップ！";
     setTimeout(() => {
       $("bokki-overlay").classList.remove("on");
-      document.body.classList.remove("pink");
+      document.body.classList.remove("pink");   /* ピンク背景はbonusクラスで維持 */
       resetCabinet();
+      updateContinueUI();
       sfx.reelStart();
-      spinMain();   /* 客抽選をやり直して通常通り配達へ */
-    }, 2100);
+      spinMain();   /* 客抽選をやり直して通常通り配達へ（ボーナス1回目） */
+    }, kind === "sukebe" ? 2600 : 2100);
   });
 }
 function spinMain() {
-  /* 勃起ブーストは勃起揃いの次回だけ有効 */
-  bokkiBoostActive = bokkiBoostNext;
-  bokkiBoostNext = false;
+  /* ボーナス継続中は確率アップテーブルで抽選（残り回数は配達完了時に減る） */
+  bonusUsedThisSpin = !!(bonus && bonus.remaining > 0);
   /* 結果は回転開始時に抽選 */
   results = [pickCustomer(), pickWeighted(ADDRESSES), pickWeighted(MEMOS)];
   const idx = results.map((r, i) => REEL_LISTS[i].indexOf(r));
@@ -996,7 +1057,10 @@ function spinMain() {
   }
   const gijiren = bigWin && Math.random() < (fin ? 0.4 : 0.2);
   scheduleCutin(results[0], fin);
-  $("order-msg").innerHTML = fin ? "<b>最後の注文だ！</b>客 → 住所 → メモの順に止まる。" : "注文が入った！<b>客 → 住所 → メモ</b>の順に止まる。";
+  $("order-msg").innerHTML = bonusUsedThisSpin
+    ? "<b>" + bonusLabel() + " 残り" + bonus.remaining + "回！</b>客 → 住所 → メモの順に止まる。"
+    : fin ? "<b>最後の注文だ！</b>客 → 住所 → メモの順に止まる。"
+    : "注文が入った！<b>客 → 住所 → メモ</b>の順に止まる。";
 
   spinReel(0, idx[0], fin ? 1700 : 1300, () => {
     const c = results[0];
@@ -1103,13 +1167,15 @@ function showScene() {
   /* 継続抽選：ラッキー後は自動継続。継続中に神客以上で連チャン継続、外したら終了。
      通常時にハズレ（罵倒客・チンピラ）でも25%で継続に入る */
   pendingContinue = false;
-  if (bokkiBoostNext) {
-    /* 勃起揃い：次回は継続テーブル確定 */
-    if (!continueMode) { continueMode = true; chainCount = 1; }
-    else chainCount++;
-    maxChain = Math.max(maxChain, chainCount);
-    pendingContinue = true;
-  } else if (chanceHit) {
+  /* ボーナス残り回数を1つ消費。0になったらピンク背景を終了する */
+  let bonusLeft = false;
+  if (bonusUsedThisSpin && bonus) {
+    bonus.remaining--;
+    bonusUsedThisSpin = false;
+    if (bonus.remaining > 0) bonusLeft = true;
+    else bonus = null;
+  }
+  if (chanceHit) {
     if (!continueMode) { continueMode = true; chainCount = 1; }
     else chainCount++;
     maxChain = Math.max(maxChain, chainCount);
@@ -1126,6 +1192,8 @@ function showScene() {
     maxChain = Math.max(maxChain, chainCount);
     pendingContinue = true;
   }
+  if (bonusLeft) pendingContinue = true;
+  updateContinueUI();   /* カウントダウン更新／終了時はピンク解除 */
   totalEarn += calc.total;
   prevCustId = cust.id;
   jobIndex++;
@@ -1409,7 +1477,9 @@ function bindNext() {
       updateHUD();
       resetCabinet();
       updateContinueUI();
-      $("order-msg").innerHTML = continueMode
+      $("order-msg").innerHTML = bonus
+        ? "<b>" + bonusLabel() + " 残り" + bonus.remaining + "回！</b>神客の気配が濃い……回せ！"
+        : continueMode
         ? "<b>継続中 " + chainCount + "連チャン目！</b>神客の気配がする……回せ！"
         : "次の注文だ。レバーを引いて<b>回せ</b>。";
       setSpinReady(true);
@@ -1445,11 +1515,11 @@ function showResult() {
       maxChain + '連チャン</span></div>';
   }
   if (bokkiCount > 0) {
-    $("result-list").innerHTML += '<div class="row"><span>勃起揃い</span><span class="amt">' +
+    $("result-list").innerHTML += '<div class="row"><span>勃起揃い（小ボーナス）</span><span class="amt">' +
       bokkiCount + '回</span></div>';
   }
   if (sukebeCount > 0) {
-    $("result-list").innerHTML += '<div class="row"><span>スケベ揃い</span><span class="amt">' +
+    $("result-list").innerHTML += '<div class="row"><span>スケベ揃い（大当たり）</span><span class="amt">' +
       sukebeCount + '回</span></div>';
   }
   const luckyHit = records.some(r => r.cust.id === "lucky");
@@ -1458,8 +1528,8 @@ function showResult() {
     (luckyHit ? "\nラッキースケベを引いた。" : "") +
     (extraJob ? "\n最後に継続が来た。" : "") +
     (maxChain > 0 ? "\n最大" + maxChain + "連チャン。" : "") +
-    (bokkiCount > 0 ? "\n勃起揃い" + bokkiCount + "回。" : "") +
-    (sukebeCount > 0 ? "\nスケベ揃い" + sukebeCount + "回。" : "");
+    (bokkiCount > 0 ? "\n勃起揃い（小ボーナス）" + bokkiCount + "回。" : "") +
+    (sukebeCount > 0 ? "\nスケベ揃い（大当たり）" + sukebeCount + "回。" : "");
   $("share-btn").href = "https://twitter.com/intent/tweet?text=" +
     encodeURIComponent(text) + "&url=" + encodeURIComponent(GAME_URL);
   sfx.fanfare();
