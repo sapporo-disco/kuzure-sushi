@@ -153,6 +153,18 @@
     font-size:58px; font-weight:900; letter-spacing:.14em; color:#fff;
     text-shadow:0 0 30px #00c2ff, 0 0 60px #7be495, 0 5px 0 #00597a, 0 10px 34px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  #snow-overlay { position:fixed; inset:0; z-index:43; overflow:hidden; pointer-events:none;
+    opacity:0; transition:opacity 1.2s; }
+  #snow-overlay.on { opacity:1; }
+  #snow-overlay .flake { position:absolute; top:-40px; color:#fff; line-height:1;
+    text-shadow:0 0 8px rgba(180,220,255,.95), 0 0 20px rgba(140,200,255,.6);
+    animation:snowfall linear forwards; will-change:transform; }
+  @keyframes snowfall {
+    0% { transform:translate3d(0,-40px,0) rotate(0deg); }
+    25% { transform:translate3d(26px,28dvh,0) rotate(90deg); }
+    50% { transform:translate3d(-20px,55dvh,0) rotate(180deg); }
+    75% { transform:translate3d(22px,82dvh,0) rotate(270deg); }
+    100% { transform:translate3d(-14px,112dvh,0) rotate(360deg); } }
   #flash-overlay { position:fixed; inset:0; z-index:60; background:#fff; opacity:0;
     pointer-events:none; }
   #pink-overlay { position:fixed; inset:0; z-index:39; pointer-events:none; opacity:0;
@@ -475,6 +487,7 @@
   </section>
 </div>
 
+<div id="snow-overlay"></div>
 <div id="reach-overlay"></div>
 <div id="pink-overlay"></div>
 <div id="flash-overlay"></div>
@@ -744,6 +757,8 @@ const sfx = {
   bell(f, t0) { tone(f, t0||0, .7, "sine", .22); tone(f*2, t0||0, .45, "sine", .1);
              tone(f*3, t0||0, .25, "sine", .05); },
   sweet()  { [1568,2093,2637,3136,2637,3520].forEach((f,i)=>sfx.bell(f, i*.11)); },
+  snow() { noiseBurst(2.4, .035, 900); noiseBurst(2.0, .025, 600);
+           [2637,3136,3520,2637].forEach((f,i)=>sfx.bell(f, .3 + i*.55)); },
   sleepBell() { tone(1568, 0, 1.6, "sine", .07); tone(3136, 0, .9, "sine", .018); },
   heartPop(){ const f = 1175+Math.random()*700; tone(f, 0, .26, "sine", .13, f*1.5);
               sfx.bell(f*2, .04); },
@@ -1040,8 +1055,16 @@ function spinAlign(kind) {
 function spinMain() {
   /* ボーナス継続中は確率アップテーブルで抽選（残り回数は配達完了時に減る） */
   bonusUsedThisSpin = !!(bonus && bonus.remaining > 0);
+  /* 雪：4回に1回。雪の回は継続テーブル寄りで神客・ラッキー確率アップ
+     （ボーナス継続中はそちらのテーブルを優先） */
+  const snow = Math.random() < 0.25;
   /* 結果は回転開始時に抽選 */
   results = [pickCustomer(), pickWeighted(ADDRESSES), pickWeighted(MEMOS)];
+  if (snow && !bonusUsedThisSpin) {
+    const hit = pickWeighted(CONTINUE_TABLE);
+    results[0] = CUSTOMERS.find(c => c.id === hit.id);
+  }
+  if (snow) startSnow();
   const idx = results.map((r, i) => REEL_LISTS[i].indexOf(r));
   chanceHit = (results[0].id === "yopparai" && results[1].id === "susukino");
   /* 予告：神客以上確定回の7割で開始直後にランプが光る。ラッキーは激アツ予告 */
@@ -1065,6 +1088,8 @@ function spinMain() {
     ? "<b>" + bonusLabel() + " 残り" + bonus.remaining + "回！</b>客 → 住所 → メモの順に止まる。"
     : fin ? "<b>最後の注文だ！</b>客 → 住所 → メモの順に止まる。"
     : "注文が入った！<b>客 → 住所 → メモ</b>の順に止まる。";
+  if (snow) $("order-msg").innerHTML =
+    "❄ <b>雪が降ってきた……チャンスだ</b> " + $("order-msg").innerHTML;
 
   spinReel(0, idx[0], fin ? 1700 : 1300, () => {
     const c = results[0];
@@ -1165,6 +1190,28 @@ function spinMain() {
    神客以上確定回は確率アップ、ハズレ確定回でもたまに出して煽る（確率は表示しない） */
 /* カットインの絵：顔・肩・脚のアップを拡大クロップで大きく出す。
    顔アップ（luckyFace）を主役に、タオル・キャミ・ベッド・膝立ちを切り取る */
+/* 雪演出：4回に1回、回転開始時に画面全体に雪が降る。その回は確率アップ */
+function startSnow() {
+  const ov = $("snow-overlay");
+  ov.innerHTML = "";
+  for (let i = 0; i < 70; i++) {
+    const f = document.createElement("div");
+    f.className = "flake";
+    f.textContent = Math.random() < 0.55 ? "❄" : "●";
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.fontSize = (9 + Math.random() * 19) + "px";
+    f.style.opacity = (0.45 + Math.random() * 0.55).toFixed(2);
+    f.style.animationDuration = (3.6 + Math.random() * 3.4) + "s";
+    f.style.animationDelay = (Math.random() * 1.6) + "s";
+    ov.appendChild(f);
+  }
+  ov.classList.add("on");
+  sfx.snow();
+  setTimeout(() => {
+    ov.classList.remove("on");
+    setTimeout(() => { ov.innerHTML = ""; }, 1300);
+  }, 6800);
+}
 const CUTIN_SHOTS = [
   [ { img:"luckyFace",  pos:"50% 30%", scale:1.15 },
     { img:"luckyTowel", pos:"50% 14%", scale:2.0 },
