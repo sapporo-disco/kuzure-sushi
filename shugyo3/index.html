@@ -79,43 +79,54 @@
   .reel .sym-name { position:absolute; left:0; right:0; bottom:0; padding:14px 4px 6px; text-align:center;
     font-size:15.5px; font-weight:900; letter-spacing:.04em; color:#fff;
     background:linear-gradient(180deg,transparent,rgba(0,0,0,.88)); text-shadow:0 2px 6px #000; }
-  .reel.spinning img, .reel.spinning .memo-card { filter:blur(2.5px) brightness(1.25); transform:scale(1.06); }
-  .reel.stopped { border-color:#ffd94d; box-shadow:0 0 18px rgba(255,217,77,.55); }
+  .reel.spinning img, .reel.spinning .memo-card { filter:blur(4px) brightness(1.35) saturate(1.2);
+    transform:scale(1.1,1.22); animation:reelblur .06s infinite alternate; }
+  @keyframes reelblur { from{transform:scale(1.1,1.22) translateY(-4px)} to{transform:scale(1.1,1.22) translateY(4px)} }
+  .reel.decel img, .reel.decel .memo-card { filter:blur(1.6px) brightness(1.18); transform:scale(1.05,1.1);
+    transition:filter .25s, transform .25s; animation:none; }
+  .reel.stopped { border-color:#ffd94d; box-shadow:0 0 22px rgba(255,217,77,.75);
+    animation:reelpop .32s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes reelpop { 0%{transform:scale(1.07)} 55%{transform:scale(.96)} 100%{transform:scale(1)} }
   .reel.stopped .sym-name { color:#ffd94d; }
-  /* スロット台の物理ボタン：丸く大きく、押し込むと沈む。押せる間は光り、止めたら暗くなる */
-  .reel-col { align-items:center; }
-  .reel-col .reel, .reel-col .reel-label { width:100%; }
-  .stop-btn { width:min(86px,24vw); aspect-ratio:1/1; border-radius:50%; margin-top:4px;
-    font-size:30px; font-weight:900; letter-spacing:.05em; color:#fff;
-    text-shadow:0 2px 3px rgba(0,0,0,.55);
-    background:radial-gradient(circle at 35% 27%, #ffb3c1 0%, #fb5e7e 30%, #e0113c 62%, #9c0b28 100%);
-    border:3px solid #6d0a1e;
-    box-shadow:0 8px 0 #5c0a18, 0 14px 24px rgba(0,0,0,.6),
-      inset 0 4px 7px rgba(255,255,255,.6), inset 0 -10px 16px rgba(0,0,0,.38),
-      0 0 0 5px #232d3f, 0 0 0 8px #54637c, 0 0 0 9px #141b28;
-    transition:transform .05s, box-shadow .05s, filter .18s;
-    touch-action:manipulation; user-select:none; -webkit-user-select:none; }
-  .stop-btn:not(:disabled) { animation:stopglow .45s infinite alternate; }
-  @keyframes stopglow {
-    from { filter:brightness(1);
-      box-shadow:0 8px 0 #5c0a18, 0 14px 24px rgba(0,0,0,.6),
-        inset 0 4px 7px rgba(255,255,255,.6), inset 0 -10px 16px rgba(0,0,0,.38),
-        0 0 0 5px #232d3f, 0 0 0 8px #54637c, 0 0 0 9px #141b28,
-        0 0 18px 4px rgba(255,45,110,.55); }
-    to { filter:brightness(1.28);
-      box-shadow:0 8px 0 #5c0a18, 0 14px 24px rgba(0,0,0,.6),
-        inset 0 4px 7px rgba(255,255,255,.75), inset 0 -10px 16px rgba(0,0,0,.3),
-        0 0 0 5px #232d3f, 0 0 0 8px #7d8dab, 0 0 0 9px #141b28,
-        0 0 34px 10px rgba(255,45,110,.9); } }
-  .stop-btn:active:not(:disabled) { transform:translateY(7px); animation:none; filter:brightness(1.1);
-    box-shadow:0 1px 0 #5c0a18, 0 5px 12px rgba(0,0,0,.55),
-      inset 0 3px 9px rgba(0,0,0,.45), inset 0 -4px 8px rgba(255,255,255,.25),
-      0 0 0 5px #232d3f, 0 0 0 8px #54637c, 0 0 0 9px #141b28,
-      0 0 22px 6px rgba(255,45,110,.7); }
-  .stop-btn:disabled { filter:grayscale(.9) brightness(.42); color:#aeb8c8; cursor:default;
-    box-shadow:0 5px 0 #1c2331, 0 9px 16px rgba(0,0,0,.5),
-      inset 0 3px 6px rgba(255,255,255,.18), inset 0 -8px 13px rgba(0,0,0,.5),
-      0 0 0 5px #1a2231, 0 0 0 8px #333f55, 0 0 0 9px #10151f; }
+  /* ===== 演出 ===== */
+  #reach-overlay { position:fixed; inset:0; z-index:40; pointer-events:none; opacity:0;
+    transition:opacity .5s;
+    background:radial-gradient(circle at 79% 40%, transparent 70px, rgba(0,0,0,.55) 170px, rgba(0,0,0,.9) 300px); }
+  body.reach #reach-overlay { opacity:1; }
+  body.reach #reel-2 { border-color:#ff2d6e; box-shadow:0 0 34px 6px rgba(255,45,110,.85);
+    animation:reachpulse .5s infinite alternate; }
+  @keyframes reachpulse { from{filter:brightness(1)} to{filter:brightness(1.35)} }
+  #scene img.door-wipe { animation:doorwipe .85s cubic-bezier(.6,0,.2,1) both; }
+  @keyframes doorwipe {
+    0% { clip-path:inset(0 50% 0 50%); filter:brightness(.35); transform:scale(1.06); }
+    55% { filter:brightness(1.25); }
+    100% { clip-path:inset(0 0 0 0); filter:brightness(1); transform:scale(1); } }
+  #scene .flash { position:absolute; inset:0; z-index:6; pointer-events:none; background:#fff;
+    animation:flashfx .55s ease-out both; }
+  @keyframes flashfx { 0%{opacity:.95} 100%{opacity:0} }
+  #scene .coin { position:absolute; top:-46px; z-index:5; border-radius:50%; pointer-events:none;
+    display:flex; align-items:center; justify-content:center; font-weight:900; color:#7a5200;
+    background:radial-gradient(circle at 35% 30%, #fff3b0, #ffd94d 45%, #d99a06 85%);
+    border:2px solid #a87408; box-shadow:0 3px 10px rgba(0,0,0,.45);
+    animation:coinfall linear forwards; }
+  @keyframes coinfall {
+    0% { transform:translateY(0) rotateY(0deg); }
+    100% { transform:translateY(112dvh) rotateY(1440deg); } }
+  #scene .red-vignette { position:absolute; inset:0; z-index:4; pointer-events:none;
+    background:radial-gradient(circle at 50% 45%, transparent 42%, rgba(200,0,20,.55) 100%);
+    animation:vigpulse .45s infinite alternate; }
+  @keyframes vigpulse { from{opacity:.55} to{opacity:1} }
+  #scene .line { white-space:pre-line; }
+  #scene .line.slam { font-size:40px; color:#ffdfdf;
+    text-shadow:0 0 22px rgba(255,0,40,.9), 0 4px 0 #7a0013, 0 8px 30px #000;
+    animation:slam .45s cubic-bezier(.2,1.4,.3,1) both; transform-origin:left center; }
+  @keyframes slam {
+    0% { transform:scale(2.4) rotate(-4deg); opacity:0; }
+    60% { transform:scale(.94) rotate(1deg); opacity:1; }
+    80% { transform:scale(1.05) rotate(-1deg); }
+    100% { transform:scale(1) rotate(0); opacity:1; } }
+  #scene.lucky img.zoom { animation:luckyzoom 2.6s ease-out both; }
+  @keyframes luckyzoom { from{transform:scale(1)} to{transform:scale(1.2)} }
   #order-msg { text-align:center; min-height:52px; margin-top:14px; font-size:16.5px; line-height:1.6; color:#dbe3f0; }
   #order-msg b { color:#ffd94d; }
 
@@ -137,10 +148,11 @@
   #scene .breakdown .plus { color:#7be495; font-weight:700; }
   #scene .breakdown .minus { color:#ff8fa3; font-weight:700; }
   #scene .next-btn { margin-top:16px; }
-  #scene.shake .frame { animation:shake .5s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-9px)}
-    30%{transform:translateX(8px)} 45%{transform:translateX(-6px)} 60%{transform:translateX(5px)}
-    75%{transform:translateX(-3px)} }
+  #scene.shake .frame { animation:shake .65s; }
+  @keyframes shake { 0%,100%{transform:translate(0,0)} 10%{transform:translate(-16px,4px) rotate(-.6deg)}
+    25%{transform:translate(14px,-5px) rotate(.6deg)} 40%{transform:translate(-12px,3px)}
+    55%{transform:translate(10px,-3px) rotate(.4deg)} 70%{transform:translate(-7px,2px)}
+    85%{transform:translate(5px,-1px)} }
   #scene.lucky .frame::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
     background:radial-gradient(circle at 50% 42%, transparent 30%, rgba(255,45,110,.45) 100%);
     animation:luckypulse .55s infinite alternate; }
@@ -215,17 +227,14 @@
       <div class="reel-col">
         <div class="reel-label">客</div>
         <div class="reel" id="reel-0"></div>
-        <button class="stop-btn" id="stop-0" disabled aria-label="リールを止める">止</button>
       </div>
       <div class="reel-col">
         <div class="reel-label">住所</div>
         <div class="reel" id="reel-1"></div>
-        <button class="stop-btn" id="stop-1" disabled aria-label="リールを止める">止</button>
       </div>
       <div class="reel-col">
         <div class="reel-label">メモ</div>
         <div class="reel" id="reel-2"></div>
-        <button class="stop-btn" id="stop-2" disabled aria-label="リールを止める">止</button>
       </div>
     </div>
     <p id="order-msg"></p>
@@ -250,6 +259,7 @@
   </section>
 </div>
 
+<div id="reach-overlay"></div>
 <!-- 場面オーバーレイ -->
 <div id="scene"><div class="frame" id="scene-frame"></div></div>
 
@@ -401,6 +411,20 @@ try {
     speechSynthesis.addEventListener("voiceschanged", refreshVoices);
   }
 } catch(e) {}
+function noiseBurst(dur, vol, freq) {
+  const ac = audio(); if (!ac || ac.state !== "running") return;
+  try {
+    const len = Math.floor(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const srcNode = ac.createBufferSource(); srcNode.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
+    const g = ac.createGain(); g.gain.value = vol || 0.25;
+    srcNode.connect(f); f.connect(g); g.connect(ac.destination);
+    srcNode.start();
+  } catch(e) {}
+}
 const sfx = {
   shoutLucky() {
     try {
@@ -416,21 +440,39 @@ const sfx = {
       speechSynthesis.speak(u);
     } catch(e) { /* 音声が使えない環境では無言で素通り */ }
   },
-  pinpon() { tone(880, 0, .35, "sine", .2); tone(659, .22, .5, "sine", .2); },
-  tick()   { tone(1500, 0, .03, "square", .035); },
-  stop()   { tone(180, 0, .16, "square", .22, 70); tone(1200, 0, .07, "sine", .12); },
-  lamp()   { tone(1568, 0, .18, "sine", .16); tone(2093, .12, .3, "sine", .16); },
-  fanfare(){ [523,659,784,1047,784,1047].forEach((f,i)=>tone(f, i*.13, .34, "triangle", .22));
-             tone(1319, .8, .7, "triangle", .24); },
-  lucky()  { [784,988,1175,1568,1175,1568,2093].forEach((f,i)=>tone(f, i*.11, .4, "triangle", .22));
-             tone(2637, .85, 1.0, "sine", .2); },
-  bad()    { tone(140, 0, .5, "sawtooth", .16, 80); tone(98, .1, .55, "sawtooth", .14, 62); },
-  cash()   { tone(2093, 0, .09, "square", .08); tone(2637, .07, .16, "square", .08); },
+  pinpon() { tone(880, 0, .35, "sine", .3); tone(659, .22, .55, "sine", .3);
+             tone(1760, 0, .2, "sine", .1); },
+  button() { tone(220, 0, .09, "square", .3, 110); noiseBurst(.05, .18, 2400);
+             tone(1320, .02, .06, "sine", .16); },
+  reelStart(){ noiseBurst(.45, .16, 700); tone(300, 0, .45, "sawtooth", .07, 1200); },
+  tick()   { tone(1500, 0, .03, "square", .055); },
+  tickSlow(){ tone(900, 0, .05, "square", .09); },
+  stop()   { tone(180, 0, .16, "square", .3, 70); tone(1200, 0, .07, "sine", .16); },
+  stopBig(){ noiseBurst(.07, .3, 3000); tone(150, 0, .22, "square", .38, 60);
+             tone(1568, .01, .14, "sine", .2); tone(2093, .05, .2, "sine", .14); },
+  confirm(){ [784,1047,1319].forEach((f,i)=>tone(f, i*.09, .3, "triangle", .26)); },
+  lamp()   { tone(1568, 0, .2, "sine", .24); tone(2093, .12, .34, "sine", .24);
+             tone(2637, .24, .4, "sine", .18); },
+  heart()  { tone(58, 0, .16, "sine", .5, 42); tone(52, .18, .2, "sine", .42, 38); },
+  reach()  { tone(392, 0, .5, "sawtooth", .1, 784); noiseBurst(.6, .08, 500); },
+  door()   { noiseBurst(.5, .12, 420); tone(180, 0, .5, "sawtooth", .05, 320); },
+  slam()   { noiseBurst(.35, .45, 500); tone(90, 0, .5, "sine", .5, 40); },
+  coin()   { [2093,2637,3136,2637,3136].forEach((f,i)=>tone(f, i*.07, .18, "square", .11)); },
+  coinTick(){ tone(2400 + Math.random()*900, 0, .05, "square", .06); },
+  typeTick(){ tone(1900, 0, .025, "square", .045); },
+  fanfare(){ [523,659,784,1047,784,1047].forEach((f,i)=>tone(f, i*.13, .36, "triangle", .3));
+             tone(1319, .8, .8, "triangle", .32); noiseBurst(.3, .06, 5000); },
+  lucky()  { [784,988,1175,1568,1175,1568,2093].forEach((f,i)=>tone(f, i*.11, .42, "triangle", .3));
+             tone(2637, .85, 1.1, "sine", .26); noiseBurst(.5, .08, 6000); },
+  bad()    { tone(140, 0, .55, "sawtooth", .24, 80); tone(98, .1, .6, "sawtooth", .2, 62); },
+  cash()   { tone(2093, 0, .09, "square", .14); tone(2637, .07, .18, "square", .14);
+             noiseBurst(.08, .07, 4500); },
 };
 
 /* ===== 状態 ===== */
 let jobIndex = 0, totalEarn = 0, records = [], prevCustId = null;
 let spinning = [false,false,false], results = [null,null,null], spinTimers = [null,null,null];
+let autoTimers = [], heartTimer = null, typeTimer = null, countTimer = null;
 const REEL_LISTS = [CUSTOMERS, ADDRESSES, MEMOS];
 const $ = id => document.getElementById(id);
 const yen = n => "¥" + n.toLocaleString("ja-JP");
@@ -476,17 +518,21 @@ function startDay() {
 function resetReels() {
   results = [null,null,null];
   $("lamp").className = "";
+  document.body.classList.remove("reach");
+  autoTimers.forEach(t => clearTimeout(t)); autoTimers = [];
+  if (heartTimer) { clearInterval(heartTimer); heartTimer = null; }
   for (let i = 0; i < 3; i++) {
-    $("reel-" + i).classList.remove("stopped","spinning");
-    $("stop-" + i).disabled = true;
+    clearInterval(spinTimers[i]); clearTimeout(spinTimers[i]);
+    spinning[i] = false;
+    $("reel-" + i).classList.remove("stopped","spinning","decel");
     setReel(i, REEL_LISTS[i][Math.floor(Math.random() * REEL_LISTS[i].length)]);
   }
 }
 
 function acceptOrder() {
-  audio(); sfx.pinpon();
+  audio(); sfx.button(); sfx.pinpon(); sfx.reelStart();
   $("accept-btn").disabled = true;
-  $("order-msg").innerHTML = "注文が入った！<b>客 → 住所 → メモ</b>の順に止めろ。";
+  $("order-msg").innerHTML = "注文が入った！<b>客 → 住所 → メモ</b>の順に止まる。";
   resetReels();
   for (let i = 0; i < 3; i++) {
     spinning[i] = true;
@@ -497,37 +543,61 @@ function acceptOrder() {
       idx = (idx + 1) % list.length;
       setReel(i, list[idx]);
       if (i === 0) sfx.tick();
-    }, 70);
+    }, 55);
   }
-  $("stop-0").disabled = false;
+  /* 自動停止：客→住所→メモ。3つ目は少し長く回して煽る（リーチ時はさらに延長） */
+  autoTimers.push(setTimeout(() => stopReelAuto(0), 1200));
+  autoTimers.push(setTimeout(() => stopReelAuto(1), 2100));
 }
 
-function stopReel(i) {
+function stopReelAuto(i) {
   if (!spinning[i]) return;
   spinning[i] = false;
-  $("stop-" + i).disabled = true;
   const list = REEL_LISTS[i];
   const result = pickWeighted(list);
   results[i] = result;
-  // 減速して止まる演出
   clearInterval(spinTimers[i]);
-  let steps = 5 + Math.floor(Math.random() * 3), delay = 60;
+  $("reel-" + i).classList.add("decel");
+  let steps = 6 + Math.floor(Math.random() * 3), delay = 55;
   const decel = () => {
     steps--;
     if (steps <= 0) {
       setReel(i, result);
-      $("reel-" + i).classList.remove("spinning");
+      $("reel-" + i).classList.remove("spinning","decel");
       $("reel-" + i).classList.add("stopped");
-      sfx.stop();
+      sfx.stopBig();
       afterStop(i);
     } else {
       setReel(i, list[Math.floor(Math.random() * list.length)]);
-      sfx.tick();
-      delay += 45;
+      sfx.tickSlow();
+      delay = Math.round(delay * 1.5);
       spinTimers[i] = setTimeout(decel, delay);
     }
   };
   decel();
+}
+
+function startReach() {
+  document.body.classList.add("reach");
+  const c = results[0];
+  $("lamp").className = "on" + (c.id === "lucky" ? " lucky" : "");
+  $("order-msg").innerHTML = "<b>リーチ！！</b>最後のメモで運命が決まる……！";
+  sfx.reach(); sfx.lamp();
+  sfx.heart();
+  heartTimer = setInterval(() => sfx.heart(), 640);
+  /* 3つ目をスロー回転に切り替える */
+  clearInterval(spinTimers[2]);
+  const list = REEL_LISTS[2];
+  let idx = Math.floor(Math.random() * list.length);
+  spinTimers[2] = setInterval(() => {
+    idx = (idx + 1) % list.length;
+    setReel(2, list[idx]);
+    sfx.tickSlow();
+  }, 190);
+}
+function endReach() {
+  document.body.classList.remove("reach");
+  if (heartTimer) { clearInterval(heartTimer); heartTimer = null; }
 }
 
 function afterStop(i) {
@@ -540,15 +610,22 @@ function afterStop(i) {
       $("lamp").className = "on"; sfx.lamp();
       $("order-msg").innerHTML = "<b>ピンポーンが光った！</b>神客だ！";
     } else {
-      $("order-msg").innerHTML = "客は<b>" + c.name + "</b>。住所を止めろ。";
+      $("order-msg").innerHTML = "客は<b>" + c.name + "</b>。住所は……";
     }
-    $("stop-1").disabled = false;
   } else if (i === 1) {
-    $("order-msg").innerHTML = "住所は<b>" + results[1].name + "</b>。最後にメモだ。";
-    $("stop-2").disabled = false;
+    const c = results[0];
+    if (c.id === "lucky" || c.id === "kami") {
+      startReach();
+      autoTimers.push(setTimeout(() => stopReelAuto(2), 2800));
+    } else {
+      $("order-msg").innerHTML = "住所は<b>" + results[1].name + "</b>。最後にメモだ。";
+      autoTimers.push(setTimeout(() => stopReelAuto(2), 1150));
+    }
   } else {
+    endReach();
     $("order-msg").innerHTML = "メモは「<b>" + results[2].name + "</b>」。配達だ！";
-    setTimeout(showScene, 750);
+    sfx.confirm();
+    setTimeout(showScene, 900);
   }
 }
 
@@ -578,8 +655,56 @@ function breakdownHTML(calc) {
     const sign = l.amt >= 0 ? "+" : "−";
     h += l.label + ' <span class="' + cls + '">' + sign + yen(Math.abs(l.amt)) + '</span><br>';
   });
-  h += 'この配達 <span class="total">' + yen(calc.total) + '</span>　★' + calc.rating + '/10</div>';
+  h += 'この配達 <span class="total" id="count-total">¥0</span>　★' + calc.rating + '/10</div>';
   return h;
+}
+
+function typeLine(text, quoted) {
+  const el = $("scene-line");
+  if (!el) return;
+  el.textContent = "";
+  let k = 0;
+  if (typeTimer) clearInterval(typeTimer);
+  typeTimer = setInterval(() => {
+    k++;
+    el.textContent = (quoted ? "「" : "") + text.slice(0, k) +
+      (quoted && k >= text.length ? "」" : "");
+    if (k % 2 === 0) sfx.typeTick();
+    if (k >= text.length) { clearInterval(typeTimer); typeTimer = null; }
+  }, 55);
+}
+function countUpTotal(total) {
+  const el = $("count-total");
+  if (!el) return;
+  const t0 = performance.now(), dur = 1000;
+  if (countTimer) clearInterval(countTimer);
+  countTimer = setInterval(() => {
+    const p = Math.min(1, (performance.now() - t0) / dur);
+    const v = Math.round(total * (1 - Math.pow(1 - p, 3)));
+    el.textContent = yen(v);
+    if (p < 1) { if (Math.random() < 0.75) sfx.coinTick(); }
+    else { clearInterval(countTimer); countTimer = null; el.textContent = yen(total); sfx.cash(); }
+  }, 50);
+}
+function flashFx(frame) {
+  const d = document.createElement("div");
+  d.className = "flash";
+  frame.appendChild(d);
+  setTimeout(() => { if (d.remove) d.remove(); }, 650);
+}
+function spawnCoins(frame, n) {
+  for (let i = 0; i < (n || 36); i++) {
+    const d = document.createElement("div");
+    d.className = "coin";
+    d.textContent = "¥";
+    const size = 26 + Math.random() * 26;
+    d.style.width = size + "px"; d.style.height = size + "px";
+    d.style.fontSize = (size * 0.55) + "px";
+    d.style.left = Math.random() * 96 + "%";
+    d.style.animationDuration = (1.5 + Math.random() * 1.7) + "s";
+    d.style.animationDelay = (Math.random() * 0.9) + "s";
+    frame.appendChild(d);
+  }
 }
 
 function showCustomer(cust, addr, memo, calc, isRegular) {
@@ -588,45 +713,72 @@ function showCustomer(cust, addr, memo, calc, isRegular) {
   const nextBtn = '<button class="big-btn next-btn" id="scene-next">' +
     (isLast ? "結果を見る" : "次の注文へ") + '</button>';
   const regularTag = isRegular ? '<div class="who" style="color:#7be495">常連！チップ+500円</div>' : "";
+  const capHTML = (who, lineHTML) =>
+    '<div class="cap"><div class="who">' + who + '</div>' + lineHTML +
+    regularTag + breakdownHTML(calc) + nextBtn + '</div>';
 
   if (memo.id === "okihai" && cust.id !== "lucky") {
     frame.innerHTML = '<img class="full fadein" src="' + IMGS[addr.img] + '" alt="">' +
-      '<div class="cap"><div class="who">置き配</div>' +
-      '<div class="line">ドアの前に置いた。<br>……静かだ。</div>' +
-      regularTag + breakdownHTML(calc) + nextBtn + '</div>';
-    sfx.cash();
-  } else if (cust.id === "lucky") {
+      capHTML("置き配", '<div class="line" id="scene-line"></div>');
+    typeLine("ドアの前に置いた。\n……静かだ。", false);
+    countUpTotal(calc.total);
+    bindNext();
+    return;
+  }
+
+  if (cust.id === "lucky") {
     const fullImg = ["luckyShirt","luckyRobeFull","luckyDoor","luckyTowel","luckyCami"][Math.floor(Math.random()*5)];
-    frame.innerHTML = '<img class="full fadein" src="' + IMGS[fullImg] + '" alt="">';
-    sfx.lamp();
+    frame.innerHTML = '<img class="full" src="' + IMGS[addr.img] + '" alt="">' +
+      '<img class="full door-wipe" src="' + IMGS[fullImg] + '" alt="">';
+    sfx.door(); sfx.lamp();
     setTimeout(() => {
       frame.innerHTML =
         '<div class="lucky-banner">ラッキースケベ！！</div>' +
-        '<img class="full fadein" src="' + IMGS.luckyFace + '" alt="">' +
-        '<div class="cap"><div class="who">ラッキースケベ（0.3%）</div>' +
-        '<div class="line">「' + (memo.id === "okihai" ? "置き配って書いたけど……あがってく？" : cust.line) + '」</div>' +
-        regularTag + breakdownHTML(calc) + nextBtn + '</div>';
+        '<img class="full fadein zoom" src="' + IMGS.luckyFace + '" alt="">' +
+        capHTML("ラッキースケベ（0.3%）", '<div class="line" id="scene-line"></div>');
+      flashFx(frame);
       sfx.lucky();
       sfx.shoutLucky();
-      spawnConfetti(frame);
+      sfx.coin();
+      spawnConfetti(frame, 160);
+      spawnCoins(frame, 48);
+      typeLine(memo.id === "okihai" ? "置き配って書いたけど……あがってく？" : cust.line, true);
+      countUpTotal(calc.total);
       bindNext();
-    }, 1300);
+    }, 1500);
     return;
-  } else {
-    frame.innerHTML = '<img class="full fadein" src="' + IMGS[cust.img] + '" alt="">' +
-      '<div class="cap"><div class="who">' + cust.name + '</div>' +
-      '<div class="line">「' + cust.line + '」</div>' +
-      regularTag + breakdownHTML(calc) + nextBtn + '</div>';
-    if (cust.bad) { scene.classList.add("shake"); sfx.bad(); }
-    else if (cust.id === "kami") { sfx.fanfare(); }
-    else sfx.cash();
   }
+
+  /* 通常・神客・罵倒客：住所の上にドアが開くワイプで客が現れる */
+  const lineHTML = cust.bad
+    ? '<div class="line slam">「' + cust.line + '」</div>'
+    : '<div class="line" id="scene-line"></div>';
+  frame.innerHTML = '<img class="full" src="' + IMGS[addr.img] + '" alt="">' +
+    '<img class="full door-wipe" src="' + IMGS[cust.img] + '" alt="">' +
+    (cust.bad ? '<div class="red-vignette"></div>' : "") +
+    capHTML(cust.name, lineHTML);
+  sfx.door();
+  if (cust.bad) {
+    scene.classList.add("shake");
+    setTimeout(() => { sfx.slam(); sfx.bad(); }, 380);
+  } else if (cust.id === "kami") {
+    setTimeout(() => {
+      flashFx(frame);
+      sfx.fanfare(); sfx.coin();
+      spawnConfetti(frame, 130);
+      spawnCoins(frame, 40);
+    }, 420);
+    typeLine(cust.line, true);
+  } else {
+    typeLine(cust.line, true);
+  }
+  countUpTotal(calc.total);
   bindNext();
 }
 
-function spawnConfetti(frame) {
+function spawnConfetti(frame, n) {
   const colors = ["#ff2d6e","#ffd94d","#00c2ff","#7be495","#ff8a3d"];
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < (n || 70); i++) {
     const d = document.createElement("div");
     d.className = "confetti";
     d.style.left = Math.random() * 100 + "%";
@@ -641,6 +793,9 @@ function bindNext() {
   const btn = $("scene-next");
   if (!btn) return;
   btn.onclick = () => {
+    sfx.button();
+    if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
     $("scene").className = "";
     $("scene-frame").innerHTML = "";
     if (jobIndex >= TOTAL_JOBS) showResult();
@@ -662,7 +817,12 @@ function showResult() {
   const full = Math.round(avg);
   $("result-stars").innerHTML =
     "★".repeat(full) + '<span class="off">' + "★".repeat(10 - full) + "</span> " + avg.toFixed(1) + "/10";
-  $("result-earn").textContent = yen(totalEarn);
+  (function(){ const el = $("result-earn"); const t0 = performance.now();
+    const iv = setInterval(() => {
+      const p = Math.min(1, (performance.now() - t0) / 1200);
+      el.textContent = yen(Math.round(totalEarn * (1 - Math.pow(1 - p, 3))));
+      if (p >= 1) { clearInterval(iv); el.textContent = yen(totalEarn); sfx.cash(); }
+    }, 50); })();
   $("result-list").innerHTML = records.map((r,i) =>
     '<div class="row"><span>' + (i+1) + '件目 ' + r.cust.name + " × " + r.addr.name +
     "（" + r.memo.name + "）" + (r.isRegular ? " 常連" : "") +
@@ -680,10 +840,9 @@ function showResult() {
 $("title-bg").src = IMGS.titleBg;
 $("result-img").src = IMGS.rider;
 buildProbTable();
-$("start-btn").onclick = () => { audio(); sfx.pinpon(); startDay(); };
+$("start-btn").onclick = () => { audio(); sfx.button(); sfx.pinpon(); startDay(); };
 $("accept-btn").onclick = acceptOrder;
-for (let i = 0; i < 3; i++) $("stop-" + i).onclick = () => stopReel(i);
-$("retry-btn").onclick = () => { audio(); startDay(); };
+$("retry-btn").onclick = () => { audio(); sfx.button(); startDay(); };
 </script>
 </body>
 </html>
