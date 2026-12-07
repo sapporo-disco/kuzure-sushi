@@ -133,6 +133,41 @@
     font-size:58px; font-weight:900; letter-spacing:.14em; color:#fff;
     text-shadow:0 0 30px #ffb300, 0 0 60px #ff2d6e, 0 5px 0 #b3124f, 0 10px 34px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  body.atsui #cabinet { animation:atsuirainbow .32s infinite alternate; }
+  @keyframes atsuirainbow {
+    0%{box-shadow:0 0 0 3px #ff2d6e, 0 0 70px 16px rgba(255,45,110,.95)}
+    33%{box-shadow:0 0 0 3px #ffb300, 0 0 70px 16px rgba(255,179,0,.95)}
+    66%{box-shadow:0 0 0 3px #00c2ff, 0 0 70px 16px rgba(0,194,255,.95)}
+    100%{box-shadow:0 0 0 3px #7c4dff, 0 0 70px 16px rgba(124,77,255,.95)} }
+  #gijiren-overlay { position:fixed; inset:0; z-index:45; display:none; align-items:center;
+    justify-content:center; background:rgba(0,0,0,.88); pointer-events:none; }
+  #gijiren-overlay.on { display:flex; }
+  #gijiren-overlay .txt { font-size:56px; font-weight:900; letter-spacing:.1em; color:#fff;
+    text-shadow:0 0 34px #ff2d6e, 0 0 70px #ffb300, 0 5px 0 #b3124f;
+    animation:bannerpop .45s cubic-bezier(.2,1.6,.4,1) both; }
+  #scene .chance-banner { position:absolute; top:16%; left:0; right:0; z-index:7; text-align:center;
+    font-size:58px; font-weight:900; letter-spacing:.14em; color:#fff;
+    text-shadow:0 0 30px #00c2ff, 0 0 60px #7be495, 0 5px 0 #00597a, 0 10px 34px #000;
+    animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  #flash-overlay { position:fixed; inset:0; z-index:60; background:#fff; opacity:0;
+    pointer-events:none; }
+  #pink-overlay { position:fixed; inset:0; z-index:39; pointer-events:none; opacity:0;
+    transition:opacity .6s;
+    background:radial-gradient(circle at 50% 42%, rgba(255,120,180,.10) 30%, rgba(255,45,130,.5) 100%);
+    box-shadow:inset 0 0 90px 30px rgba(255,45,130,.65); }
+  body.pink #pink-overlay, body.continuing #pink-overlay { opacity:1; }
+  body.gold #pink-overlay { opacity:1;
+    background:radial-gradient(circle at 50% 42%, rgba(255,215,90,.08) 30%, rgba(255,180,0,.42) 100%);
+    box-shadow:inset 0 0 90px 30px rgba(255,180,0,.6); }
+  body.pink #lamp, body.continuing #lamp { color:#fff;
+    background:radial-gradient(circle at 50% 40%, #ffc2da, #ff5c9e 55%, #e6006e);
+    border-color:#ffe0ee; box-shadow:0 0 44px 12px rgba(255,80,160,.9), inset 0 0 18px rgba(255,255,255,.6); }
+  .heart { position:absolute; bottom:-40px; z-index:6; pointer-events:none; color:#ff5c9e;
+    text-shadow:0 0 14px rgba(255,80,160,.95); animation:heartfloat linear forwards; }
+  @keyframes heartfloat {
+    0% { transform:translateY(0) rotate(-8deg) scale(.7); opacity:0; }
+    12% { opacity:1; }
+    100% { transform:translateY(-108dvh) rotate(14deg) scale(1.25); opacity:0; } }
   #order-msg { text-align:center; min-height:50px; margin:12px 16px 2px; font-size:16.5px;
     line-height:1.55; color:#dbe3f0; }
   #order-msg b { color:#ffd94d; }
@@ -347,6 +382,9 @@
 </div>
 
 <div id="reach-overlay"></div>
+<div id="pink-overlay"></div>
+<div id="flash-overlay"></div>
+<div id="gijiren-overlay"><div class="txt">もう一回！</div></div>
 <!-- 場面オーバーレイ -->
 <div id="scene"><div class="frame" id="scene-frame"></div></div>
 
@@ -553,12 +591,32 @@ const sfx = {
   bad()    { tone(140, 0, .55, "sawtooth", .24, 80); tone(98, .1, .6, "sawtooth", .2, 62); },
   cash()   { tone(2093, 0, .09, "square", .14); tone(2637, .07, .18, "square", .14);
              noiseBurst(.08, .07, 4500); },
+  yokoku() { tone(2637, 0, .16, "sine", .3); tone(3520, .08, .3, "sine", .26);
+             noiseBurst(.12, .1, 6000); },
+  atsui()  { [659,880,1175,1568,2093].forEach((f,i)=>tone(f, i*.07, .34, "sawtooth", .13));
+             tone(2637, .38, .6, "triangle", .3); noiseBurst(.4, .1, 7000); },
+  chance() { [1047,1319,1568,2093].forEach((f,i)=>tone(f, i*.1, .32, "triangle", .3));
+             tone(2637, .44, .7, "sine", .28); },
+  gijiren(){ for (let i=0;i<7;i++) tone(180+i*40, i*.09, .1, "square", .22, 90);
+             noiseBurst(.5, .16, 900); tone(1568, .68, .5, "triangle", .3); },
+  bell(f, t0) { tone(f, t0||0, .7, "sine", .22); tone(f*2, t0||0, .45, "sine", .1);
+             tone(f*3, t0||0, .25, "sine", .05); },
+  sweet()  { [1568,2093,2637,3136,2637,3520].forEach((f,i)=>sfx.bell(f, i*.11)); },
+  heartPop(){ tone(1175+Math.random()*700, 0, .22, "sine", .1, 1760); },
+  stopStage(i) {
+    const base = [180, 220, 280][i] || 180;
+    noiseBurst(.07 + i * .03, .3 + i * .12, 3000);
+    tone(base, 0, .2 + i * .06, "square", .36 + i * .1, 60);
+    tone(1200 + i * 500, .01, .16, "sine", .18 + i * .06);
+    if (i === 2) { tone(2093, .06, .3, "sine", .2); tone(2637, .12, .4, "sine", .16); }
+  },
+  continueJingle() { [880,1175,1568].forEach((f,i)=>sfx.bell(f, i*.09)); },
 };
 
 
 /* ===== 状態 ===== */
 let jobIndex = 0, totalEarn = 0, records = [], prevCustId = null;
-let continueMode = false, chainCount = 0, maxChain = 0, pendingContinue = false;
+let continueMode = false, chainCount = 0, maxChain = 0, pendingContinue = false, chanceHit = false;
 /* 継続テーブル（表示しない）: 神客40%・ラッキー3%・酔っぱらい30%・普通27% */
 const CONTINUE_TABLE = [
   { id:"lucky", p:3 }, { id:"kami", p:40 }, { id:"yopparai", p:30 }, { id:"futsuu", p:27 },
@@ -685,7 +743,8 @@ function spinReel(i, targetIdx, duration, onDone) {
       if (reelPos[i] > L * (REPEATS - 3)) reelPos[i] -= L * 4;
       applyReelPos(i, reelPos[i], 0);
       $("reel-" + i).classList.add("stopped");
-      sfx.stopBig();
+      sfx.stopStage(i);
+      flashScreen(1, 0.3 + i * 0.22);
       if (onDone) onDone();
     }
   }
@@ -696,6 +755,7 @@ function spin() {
   if (spinning) return;
   spinning = true;
   audio(); sfx.button(); sfx.pinpon(); sfx.reelStart();
+  if (continueMode) { sfx.continueJingle(); flashScreen(2, 0.55); }
   const lever = $("lever");
   lever.classList.add("pulled");
   setTimeout(() => lever.classList.remove("pulled"), 340);
@@ -704,31 +764,77 @@ function spin() {
   /* 結果は回転開始時に抽選（確率表通り） */
   results = [pickCustomer(), pickWeighted(ADDRESSES), pickWeighted(MEMOS)];
   const idx = results.map((r, i) => REEL_LISTS[i].indexOf(r));
+  chanceHit = (results[0].id === "yopparai" && results[1].id === "susukino");
+  /* 予告：神客以上確定回の7割で開始直後にランプが光る。ラッキーは激アツ予告 */
+  const bigWin = (results[0].id === "lucky" || results[0].id === "kami");
+  if (bigWin && Math.random() < 0.7) {
+    setTimeout(() => {
+      const lamp = $("lamp");
+      lamp.className = "on" + (results[0].id === "lucky" ? " lucky" : "");
+      if (results[0].id === "lucky") {
+        sfx.atsui();
+        document.body.classList.add("atsui");
+        setTimeout(() => document.body.classList.remove("atsui"), 1600);
+      } else sfx.yokoku();
+      setTimeout(() => { if (!document.body.classList.contains("reach")) lamp.className = continueMode ? "on" : ""; }, 650);
+    }, 180);
+  }
+  const gijiren = bigWin && Math.random() < 0.2;
   $("order-msg").innerHTML = "注文が入った！<b>客 → 住所 → メモ</b>の順に止まる。";
 
-  spinReel(0, idx[0], 1500, () => {
+  spinReel(0, idx[0], 1300, () => {
     const c = results[0];
     if (c.id === "lucky") {
       $("lamp").className = "on lucky"; sfx.lamp();
+      flashScreen(3, 0.9);
       $("order-msg").innerHTML = "<b>ピンポーンが光った！！</b>これは……！？";
     } else if (c.id === "kami") {
       $("lamp").className = "on"; sfx.lamp();
+      flashScreen(2, 0.8);
       $("order-msg").innerHTML = "<b>ピンポーンが光った！</b>神客だ！";
+    } else if (c.id === "yopparai") {
+      /* ニアミス：ラッキーの図柄が窓のすぐ隣に見えている */
+      $("lamp").className = "on";
+      sfx.yokoku();
+      setTimeout(() => { if (!document.body.classList.contains("reach")) $("lamp").className = continueMode ? "on" : ""; }, 700);
+      $("order-msg").innerHTML = "客は<b>酔っぱらい</b>。……上段にラッキースケベが見えてる！住所は……";
     } else {
       $("order-msg").innerHTML = "客は<b>" + c.name + "</b>。住所は……";
     }
   });
-  spinReel(1, idx[1], 2400, () => {
+  spinReel(1, idx[1], 2100, () => {
     const c = results[0];
     if (c.id === "lucky" || c.id === "kami") startReach();
     else $("order-msg").innerHTML = "住所は<b>" + results[1].name + "</b>。最後にメモだ。";
   });
   const reach = (results[0].id === "lucky" || results[0].id === "kami");
-  spinReel(2, idx[2], reach ? 5200 : 3600, () => {
+  spinReel(2, idx[2], reach ? 6000 : 4200, () => {
     endReach();
     $("order-msg").innerHTML = "メモは「<b>" + results[2].name + "</b>」。配達だ！";
     sfx.confirm();
-    setTimeout(showScene, 950);
+    if (gijiren) {
+      /* 擬似連：暗転して再回転（結果は変わらない） */
+      setTimeout(() => {
+        const ov = $("gijiren-overlay");
+        ov.classList.add("on");
+        sfx.gijiren();
+        setTimeout(() => {
+          ov.classList.remove("on");
+          for (let i = 0; i < 3; i++) $("reel-" + i).classList.remove("stopped");
+          $("lamp").className = "on" + (results[0].id === "lucky" ? " lucky" : "");
+          sfx.reelStart();
+          let done = 0;
+          for (let i = 0; i < 3; i++)
+            spinReel(i, idx[i], 1100 + i * 450, () => { if (++done === 3) setTimeout(showScene, 700); });
+        }, 950);
+      }, 800);
+    } else if (chanceHit) {
+      $("order-msg").innerHTML = "<b>チャンス目成立！！</b>次回は神客の気配……！";
+      sfx.chance();
+      setTimeout(showScene, 1100);
+    } else {
+      setTimeout(showScene, 950);
+    }
   });
 }
 function startReach() {
@@ -753,7 +859,12 @@ function showScene() {
   /* 継続抽選：ラッキー後は自動継続。継続中に神客以上で連チャン継続、外したら終了。
      通常時にハズレ（罵倒客・チンピラ）でも25%で継続に入る */
   pendingContinue = false;
-  if (cust.id === "lucky" || (continueMode && cust.id === "kami")) {
+  if (chanceHit) {
+    if (!continueMode) { continueMode = true; chainCount = 1; }
+    else chainCount++;
+    maxChain = Math.max(maxChain, chainCount);
+    pendingContinue = true;
+  } else if (cust.id === "lucky" || (continueMode && cust.id === "kami")) {
     if (!continueMode) { continueMode = true; chainCount = 1; }
     else chainCount++;
     maxChain = Math.max(maxChain, chainCount);
@@ -774,7 +885,7 @@ function showScene() {
   frame.innerHTML = '<img class="full fadein" src="' + IMGS[addr.img] + '" alt="">' +
     '<div class="cap"><div class="who">' + addr.name + '</div>' +
     '<div class="line">到着。玄関の前だ。</div></div>';
-  setTimeout(() => showCustomer(cust, addr, memo, calc, isRegular), 1500);
+  setTimeout(() => showCustomer(cust, addr, memo, calc, isRegular), 1150);
 }
 function breakdownHTML(calc) {
   let h = '<div class="breakdown">';
@@ -819,6 +930,33 @@ function flashFx(frame) {
   frame.appendChild(d);
   setTimeout(() => { if (d.remove) d.remove(); }, 650);
 }
+function flashScreen(times, strength) {
+  const el = $("flash-overlay");
+  let n = times || 1;
+  const once = () => {
+    el.style.transition = "none";
+    el.style.opacity = strength || 0.85;
+    requestAnimationFrame(() => {
+      el.style.transition = "opacity .38s ease-out";
+      el.style.opacity = 0;
+    });
+    if (--n > 0) setTimeout(once, 210);
+  };
+  once();
+}
+function spawnHearts(frame, n) {
+  for (let i = 0; i < (n || 22); i++) {
+    const d = document.createElement("div");
+    d.className = "heart";
+    d.textContent = "♥";
+    d.style.left = Math.random() * 96 + "%";
+    d.style.fontSize = (20 + Math.random() * 30) + "px";
+    d.style.animationDuration = (2.2 + Math.random() * 2.2) + "s";
+    d.style.animationDelay = (Math.random() * 1.4) + "s";
+    frame.appendChild(d);
+    setTimeout(() => sfx.heartPop(), Math.random() * 1600);
+  }
+}
 function spawnCoins(frame, n) {
   for (let i = 0; i < (n || 36); i++) {
     const d = document.createElement("div");
@@ -833,8 +971,8 @@ function spawnCoins(frame, n) {
     frame.appendChild(d);
   }
 }
-function spawnConfetti(frame, n) {
-  const colors = ["#ff2d6e","#ffd94d","#00c2ff","#7be495","#ff8a3d"];
+function spawnConfetti(frame, n, palette) {
+  const colors = palette || ["#ff2d6e","#ffd94d","#00c2ff","#7be495","#ff8a3d"];
   for (let i = 0; i < (n || 70); i++) {
     const d = document.createElement("div");
     d.className = "confetti";
@@ -851,9 +989,13 @@ function showCustomer(cust, addr, memo, calc, isRegular) {
   const nextBtn = '<button class="big-btn next-btn" id="scene-next">' +
     (isLast ? "結果を見る" : "次の注文へ") + '</button>';
   const regularTag = isRegular ? '<div class="who" style="color:#7be495">常連！チップ+500円</div>' : "";
+  const teaseTag = (cust.bad && !pendingContinue)
+    ? '<div class="who" style="color:#ff9ec4">まだ終わらない。次こそ神客が来る気がする……</div>'
+    : ((cust.id === "futsuu" || cust.id === "mugon") && !continueMode && Math.random() < 0.5
+      ? '<div class="who" style="color:#ff9ec4">……何か起きそうな予感がする</div>' : "");
   const capHTML = (who, lineHTML) =>
     '<div class="cap"><div class="who">' + who + '</div>' + lineHTML +
-    regularTag + breakdownHTML(calc) + nextBtn + '</div>';
+    regularTag + teaseTag + breakdownHTML(calc) + nextBtn + '</div>';
 
   if (memo.id === "okihai" && cust.id !== "lucky") {
     frame.innerHTML = '<img class="full fadein" src="' + IMGS[addr.img] + '" alt="">' +
@@ -875,12 +1017,16 @@ function showCustomer(cust, addr, memo, calc, isRegular) {
         '<img class="full fadein zoom" src="' + IMGS.luckyFace + '" alt="">' +
         '<div class="cap"><div class="who">ラッキースケベ</div>' +
         '<div class="line" id="scene-line"></div></div>';
+      document.body.classList.add("pink");
       flashFx(frame);
+      flashScreen(5, 0.95);
       sfx.lucky();
+      sfx.sweet();
       sfx.shoutLucky();
       sfx.coin();
-      spawnConfetti(frame, 160);
+      spawnConfetti(frame, 160, ["#ff5c9e","#ff9ec4","#ffc2da","#ff2d6e","#fff0f6"]);
       spawnCoins(frame, 48);
+      spawnHearts(frame, 26);
       typeLine(memo.id === "okihai" ? "置き配って書いたけど……あがってく？" : cust.line, true);
       setTimeout(() => {
         /* 部屋に上がった：すりガラスのシャワー */
@@ -898,9 +1044,11 @@ function showCustomer(cust, addr, memo, calc, isRegular) {
             '<img class="full fadein zoom" src="' + IMGS[bedImg] + '" alt="">' +
             capHTML("ラッキースケベ", '<div class="line" id="scene-line"></div>');
           flashFx(frame);
-          sfx.fanfare(); sfx.coin();
-          spawnConfetti(frame, 130);
+          flashScreen(3, 0.9);
+          sfx.fanfare(); sfx.sweet(); sfx.coin();
+          spawnConfetti(frame, 130, ["#ff5c9e","#ff9ec4","#ffc2da","#ff2d6e","#fff0f6"]);
           spawnCoins(frame, 40);
+          spawnHearts(frame, 30);
           typeLine("ねえ、こっち来て。", true);
           countUpTotal(calc.total);
           bindNext();
@@ -916,17 +1064,25 @@ function showCustomer(cust, addr, memo, calc, isRegular) {
     '<img class="full door-wipe" src="' + IMGS[cust.img] + '" alt="">' +
     (cust.bad ? '<div class="red-vignette"></div>' : "") +
     (cust.bad && pendingContinue ? '<div class="continue-banner">継続！</div>' : "") +
+    (chanceHit ? '<div class="chance-banner">チャンス！</div>' : "") +
     capHTML(cust.name, lineHTML);
   if (cust.bad && pendingContinue) setTimeout(() => { sfx.lamp(); sfx.fanfare(); }, 700);
+  if (chanceHit) {
+    document.body.classList.add("pink");
+    setTimeout(() => { sfx.chance(); sfx.sweet(); flashScreen(2, 0.8); }, 500);
+    spawnHearts(frame, 20);
+  }
   sfx.door();
   if (cust.bad) {
     scene.classList.add("shake");
     setTimeout(() => { sfx.slam(); sfx.bad(); }, 380);
   } else if (cust.id === "kami") {
+    document.body.classList.add("gold");
     setTimeout(() => {
       flashFx(frame);
+      flashScreen(2, 0.85);
       sfx.fanfare(); sfx.coin();
-      spawnConfetti(frame, 130);
+      spawnConfetti(frame, 130, ["#ffd94d","#ffb300","#fff3b0","#f5a623","#ffe9a3"]);
       spawnCoins(frame, 40);
     }, 420);
     typeLine(cust.line, true);
@@ -945,6 +1101,7 @@ function bindNext() {
     if (countTimer) { clearInterval(countTimer); countTimer = null; }
     $("scene").className = "";
     $("scene-frame").innerHTML = "";
+    document.body.classList.remove("pink","gold");
     spinning = false;
     if (jobIndex >= TOTAL_JOBS) showResult();
     else {
