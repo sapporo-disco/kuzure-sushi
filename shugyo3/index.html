@@ -293,21 +293,67 @@ function judgeTitle(records, totalEarn, avgRating) {
 }
 
 /* ===== 音（WebAudio生成） ===== */
-let AC = null;
+/* iOS Safari対策:
+   - AudioContextはユーザー操作のハンドラ内で生成し、毎回のタップでresumeする
+   - 生成直後に無音バッファを再生してアンロックする
+   - 無音の<audio>要素をループ再生し、オーディオセッションをplaybackに切り替える
+     （これがないとiPhoneのマナーモードでWebAudioが無音になる）
+   - speechSynthesisも最初のタップで無音utteranceを流してアンロックする
+   - suspended中はresume完了を待ってから音を積む（currentTimeが止まっているため） */
+let AC = null, speechUnlocked = false, silentEl = null;
 function audio() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
-  if (AC && AC.state === "suspended") AC.resume();
+  if (AC && AC.state === "suspended") { try { const p = AC.resume(); if (p && p.catch) p.catch(()=>{}); } catch(e) {} }
   return AC;
 }
+function unlockAudio() {
+  const ac = audio();
+  if (ac) {
+    try {
+      const buf = ac.createBuffer(1, 1, 22050);
+      const srcNode = ac.createBufferSource();
+      srcNode.buffer = buf;
+      srcNode.connect(ac.destination);
+      srcNode.start(0);
+    } catch(e) {}
+  }
+  try {
+    if (!silentEl) {
+      silentEl = document.createElement("audio");
+      silentEl.setAttribute("playsinline", "");
+      silentEl.loop = true;
+      silentEl.src = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    }
+    if (silentEl.paused) { const p = silentEl.play(); if (p && p.catch) p.catch(()=>{}); }
+  } catch(e) {}
+  if (!speechUnlocked) {
+    try {
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0; u.lang = "ja-JP";
+        speechSynthesis.speak(u);
+        speechUnlocked = true;
+      }
+    } catch(e) {}
+  }
+}
+document.addEventListener("pointerdown", unlockAudio, { capture: true });
+document.addEventListener("touchend", unlockAudio, { capture: true });
+document.addEventListener("click", unlockAudio, { capture: true });
 function tone(freq, t0, dur, type, vol, slideTo) {
   const ac = audio(); if (!ac) return;
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type || "sine"; o.frequency.setValueAtTime(freq, ac.currentTime + t0);
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + t0 + dur);
-  g.gain.setValueAtTime(vol || 0.16, ac.currentTime + t0);
-  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t0 + dur);
-  o.connect(g).connect(ac.destination);
-  o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.02);
+  const schedule = () => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, ac.currentTime + t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + t0 + dur);
+    g.gain.setValueAtTime(vol || 0.16, ac.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t0 + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.02);
+  };
+  if (ac.state === "running") schedule();
+  else if (dur >= 0.05) { try { ac.resume().then(schedule).catch(schedule); } catch(e) { schedule(); } }
+  /* suspended中の短いティック音は積まずに捨てる（再開時のバースト防止） */
 }
 let cachedJaFemaleVoice = null, cachedJaVoice = null;
 function refreshVoices() {
@@ -336,6 +382,7 @@ const sfx = {
       else if (cachedJaVoice)  { u.voice = cachedJaVoice;      u.pitch = 1.9; }
       else                     { u.pitch = 1.9; }
       speechSynthesis.cancel();
+      try { speechSynthesis.resume(); } catch(e) {}
       speechSynthesis.speak(u);
     } catch(e) { /* 音声が使えない環境では無言で素通り */ }
   },
