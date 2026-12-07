@@ -834,7 +834,6 @@ const sfx = {
   shoutLucky()  { shout("ラッキースケベ！"); },
   shoutSukebe() { shout("スケベ！"); },
   shoutChance() { shout("チャンス！"); },
-  shoutLast()   { shout("ラスト！"); },
   pinpon() { tone(880, 0, .35, "sine", .34); tone(659, .22, .55, "sine", .34);
              tone(1760, 0, .2, "sine", .14); tone(1319, .22, .4, "sine", .12); },
   cutin(level) { noiseBurst(.34, .3, 5200); tone(600, 0, .3, "sawtooth", .12, 2400);
@@ -1131,7 +1130,6 @@ function spin() {
     const ov = $("last-overlay");
     ov.querySelector(".txt").textContent = jobIndex >= TOTAL_JOBS ? "継続の配達！" : "最後の配達！";
     ov.classList.add("on");
-    if (jobIndex < TOTAL_JOBS) sfx.shoutLast();   /* 10回目「最後の配達！」と同時に叫ぶ */
     $("lamp").className = "on lucky";
     sfx.atsui(); sfx.fanfare();
     flashScreen(3, 0.9);
