@@ -510,7 +510,7 @@ const ADDRESSES = [
 const MEMOS = [
   { id:"tip2",    name:"チップ弾みます",       p:10 },
   { id:"okihai",  name:"置き配で",             p:30 },
-  { id:"go5",     name:"5階、エレベーターなし", p:20 },
+  { id:"go5",     name:"10階、エレベーター壊れてます", p:20 },
   { id:"broken",  name:"インターホン壊れてます", p:20 },
   { id:"autolock",name:"オートロック3回",       p:20 },
 ];
@@ -532,7 +532,7 @@ function calcDelivery(cust, addr, memo, isRegular) {
     lines.push({ label:"メモ「チップ弾みます」×2", amt:tip }); tip *= 2; }
   else if (tip > 0) lines.push({ label:"チップ（" + cust.name + "）", amt:tip });
   let adj = 0;
-  if (memo.id === "go5")      { adj = 200;  lines.push({ label:"メモ「5階、エレベーターなし」", amt:adj }); }
+  if (memo.id === "go5")      { adj = 200;  lines.push({ label:"メモ「10階、エレベーター壊れてます」", amt:adj }); }
   if (memo.id === "broken")   { adj = -100; lines.push({ label:"メモ「インターホン壊れてます」", amt:adj }); }
   if (memo.id === "autolock") { adj = -150; lines.push({ label:"メモ「オートロック3回」", amt:adj }); }
   let regularBonus = 0;
