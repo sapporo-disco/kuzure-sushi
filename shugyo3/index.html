@@ -137,7 +137,8 @@
   body.continuing #continue-badge { display:block; }
   @keyframes badgeslide { from{background-position:0 0} to{background-position:200% 0} }
   #scene .continue-banner { position:absolute; top:16%; left:0; right:0; z-index:7; text-align:center;
-    font-size:58px; font-weight:900; letter-spacing:.14em; color:#fff;
+    width:100%; box-sizing:border-box; padding:0 3vw; white-space:nowrap;
+    font-size:min(58px,15vw); font-weight:900; letter-spacing:.06em; text-indent:.06em; color:#fff;
     text-shadow:0 0 30px #ffb300, 0 0 60px #ff2d6e, 0 5px 0 #b3124f, 0 10px 34px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
   body.atsui #cabinet { animation:atsuirainbow .32s infinite alternate; }
@@ -149,11 +150,13 @@
   #gijiren-overlay { position:fixed; inset:0; z-index:45; display:none; align-items:center;
     justify-content:center; background:rgba(0,0,0,.88); pointer-events:none; }
   #gijiren-overlay.on { display:flex; }
-  #gijiren-overlay .txt { font-size:56px; font-weight:900; letter-spacing:.1em; color:#fff;
+  #gijiren-overlay .txt { width:100%; box-sizing:border-box; padding:0 3vw; text-align:center;
+    white-space:nowrap; font-size:min(56px,15vw); font-weight:900; letter-spacing:.06em; text-indent:.06em; color:#fff;
     text-shadow:0 0 34px #ff2d6e, 0 0 70px #ffb300, 0 5px 0 #b3124f;
     animation:bannerpop .45s cubic-bezier(.2,1.6,.4,1) both; }
   #scene .chance-banner { position:absolute; top:16%; left:0; right:0; z-index:7; text-align:center;
-    font-size:58px; font-weight:900; letter-spacing:.14em; color:#fff;
+    width:100%; box-sizing:border-box; padding:0 3vw; white-space:nowrap;
+    font-size:min(58px,15vw); font-weight:900; letter-spacing:.06em; text-indent:.06em; color:#fff;
     text-shadow:0 0 30px #00c2ff, 0 0 60px #7be495, 0 5px 0 #00597a, 0 10px 34px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
   #snow-overlay { position:fixed; inset:0; z-index:43; overflow:hidden; pointer-events:none;
@@ -182,7 +185,8 @@
     50% { transform:translate3d(55vw,-6dvh,0) rotate(240deg); }
     100% { transform:translate3d(115vw,4dvh,0) rotate(520deg); } }
   #whiteout-overlay .txt { position:relative; z-index:2; text-align:center;
-    font-size:min(52px,13vw); font-weight:900; letter-spacing:.08em; color:#33506e; white-space:nowrap;
+    width:100%; box-sizing:border-box; padding:0 3vw;
+    font-size:min(52px,9.8vw); font-weight:900; letter-spacing:.01em; text-indent:.01em; color:#33506e; white-space:nowrap;
     text-shadow:0 0 26px #fff, 0 0 60px rgba(160,195,235,.95), 0 4px 0 rgba(120,160,205,.55); }
   #whiteout-overlay.on .txt { animation:bannerpop .45s cubic-bezier(.2,1.6,.4,1) both; }
   #flash-overlay { position:fixed; inset:0; z-index:60; background:#fff; opacity:0;
@@ -315,7 +319,8 @@
   @keyframes luckypulse { from{opacity:.35} to{opacity:1} }
   #scene.lucky.sleeping .frame::after { animation:none; opacity:.16; }
   #scene .lucky-banner { position:absolute; top:7%; left:0; right:0; z-index:4; text-align:center;
-    font-size:40px; font-weight:900; letter-spacing:.06em; color:#fff;
+    width:100%; box-sizing:border-box; padding:0 3vw; white-space:nowrap;
+    font-size:min(40px,9.5vw); font-weight:900; letter-spacing:.03em; text-indent:.03em; color:#fff;
     text-shadow:0 0 26px #ff2d6e, 0 4px 0 #b3124f, 0 8px 30px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes bannerpop { from{transform:scale(.3) rotate(-6deg); opacity:0} to{transform:scale(1) rotate(-2deg); opacity:1} }
@@ -384,8 +389,9 @@
     justify-content:center; pointer-events:none;
     background:radial-gradient(circle at 50% 45%, rgba(255,200,0,.10) 20%, rgba(0,0,0,.55) 100%); }
   #last-overlay.on { display:flex; }
-  #last-overlay .txt { text-align:center; font-size:min(56px,14vw); font-weight:900;
-    letter-spacing:.1em; line-height:1.35; color:#fff; white-space:nowrap;
+  #last-overlay .txt { width:100%; box-sizing:border-box; padding:0 3vw; text-align:center;
+    font-size:min(56px,13vw); font-weight:900;
+    letter-spacing:.06em; text-indent:.06em; line-height:1.35; color:#fff; white-space:nowrap;
     text-shadow:0 0 30px #ffb300, 0 0 64px #ff2d6e, 0 5px 0 #b3124f, 0 10px 34px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
   /* 復活演出：終了……→まだ終わらない！継続！ */
@@ -395,8 +401,9 @@
   #revival-overlay.on { display:flex; }
   #revival-overlay.revive { background:radial-gradient(circle at 50% 45%,
     rgba(255,120,180,.25) 15%, rgba(255,45,130,.6) 100%); }
-  #revival-overlay .txt { text-align:center; font-size:min(48px,12vw); font-weight:900;
-    letter-spacing:.1em; line-height:1.45; color:#cfd4e0; white-space:nowrap;
+  #revival-overlay .txt { width:100%; box-sizing:border-box; padding:0 3vw; text-align:center;
+    font-size:min(48px,10.5vw); font-weight:900;
+    letter-spacing:.04em; text-indent:.04em; line-height:1.45; color:#cfd4e0; white-space:nowrap;
     text-shadow:0 4px 24px #000; }
   #revival-overlay.revive .txt { color:#fff;
     text-shadow:0 0 30px #ff2d6e, 0 0 64px #ff5c9e, 0 5px 0 #b3124f, 0 10px 34px #000;
@@ -405,8 +412,9 @@
     justify-content:center; pointer-events:none;
     background:radial-gradient(circle at 50% 45%, rgba(255,120,180,.12) 20%, rgba(255,45,130,.55) 100%); }
   #bokki-overlay.on { display:flex; }
-  #bokki-overlay .txt { text-align:center; font-size:min(54px,13vw); font-weight:900;
-    letter-spacing:.08em; line-height:1.35; color:#fff;
+  #bokki-overlay .txt { width:100%; box-sizing:border-box; padding:0 3vw; text-align:center;
+    font-size:min(54px,13vw); font-weight:900;
+    letter-spacing:.06em; text-indent:.06em; line-height:1.35; color:#fff; white-space:nowrap;
     text-shadow:0 0 30px #ff2d6e, 0 0 64px #ff5c9e, 0 5px 0 #b3124f, 0 10px 34px #000;
     animation:bannerpop .5s cubic-bezier(.2,1.6,.4,1) both; }
   /* 彼女のカットイン（斜め帯） */
@@ -598,10 +606,61 @@ function judgeTitle(records, totalEarn, avgRating) {
    - speechSynthesisも最初のタップで無音utteranceを流してアンロックする
    - suspended中はresume完了を待ってから音を積む（currentTimeが止まっているため） */
 let AC = null, speechUnlocked = false, silentEl = null;
+let audioResumePromise = null, pendingNoise = 0;
+const SILENT_WAV = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 function audio() {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
-  if (AC && AC.state === "suspended") { try { const p = AC.resume(); if (p && p.catch) p.catch(()=>{}); } catch(e) {} }
+  if (AC && AC.state === "closed") { AC = null; masterNode = null; audioResumePromise = null; }
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      /* iOSは speechSynthesis や着信等で interrupted になる。状態変化のたびに復帰を試みる */
+      AC.addEventListener("statechange", () => {
+        if (!AC) return;
+        if (AC.state === "running") ensureSilentLoop();
+        else if (AC.state !== "closed") kickAudio();
+      });
+    } catch(e) { AC = null; }
+  }
+  /* suspended だけでなく interrupted でも必ず resume する */
+  if (AC && AC.state !== "running" && AC.state !== "closed" && !audioResumePromise) {
+    try {
+      const p = AC.resume();
+      if (p && p.then) {
+        audioResumePromise = p.then(() => { audioResumePromise = null; ensureSilentLoop(); })
+                              .catch(() => { audioResumePromise = null; });
+      }
+    } catch(e) { audioResumePromise = null; }
+  }
   return AC;
+}
+/* 効果音が消えたまま戻らない経路を断つ：タップ・復帰・叫びの前後で必ず呼ぶ */
+function kickAudio() {
+  const ac = audio();
+  ensureSilentLoop();
+  return ac;
+}
+function ensureSilentLoop(force) {
+  try {
+    if (!silentEl) {
+      silentEl = document.createElement("audio");
+      silentEl.setAttribute("playsinline", "");
+      silentEl.loop = true;
+      silentEl.preload = "auto";
+      silentEl.src = SILENT_WAV;
+    }
+    if (force && !silentEl.paused) { try { silentEl.pause(); silentEl.currentTime = 0; } catch(e) {} }
+    if (silentEl.paused || silentEl.ended) {
+      const p = silentEl.play();
+      if (p && p.catch) p.catch(()=>{});
+    }
+  } catch(e) {}
+}
+/* 叫びの後はオーディオセッションを奪われていることがあるので、少し置いて何度か戻す */
+function restoreAudioAfterSpeech() {
+  const restore = () => { audio(); ensureSilentLoop(true); };
+  restore();
+  setTimeout(restore, 250);
+  setTimeout(restore, 800);
 }
 function unlockAudio() {
   const ac = audio();
@@ -614,22 +673,25 @@ function unlockAudio() {
       srcNode.start(0);
     } catch(e) {}
   }
-  try {
-    if (!silentEl) {
-      silentEl = document.createElement("audio");
-      silentEl.setAttribute("playsinline", "");
-      silentEl.loop = true;
-      silentEl.src = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
-    }
-    if (silentEl.paused) { const p = silentEl.play(); if (p && p.catch) p.catch(()=>{}); }
-  } catch(e) {}
+  ensureSilentLoop();
   if (!speechUnlocked) {
+    speechUnlocked = true;   /* 連打で無音発話を積まない */
     try {
-      if ("speechSynthesis" in window) {
+      if ("speechSynthesis" in window &&
+          !speechSynthesis.speaking && !speechSynthesis.pending) {
         const u = new SpeechSynthesisUtterance(" ");
         u.volume = 0; u.lang = "ja-JP";
+        u.onend = u.onerror = () => restoreAudioAfterSpeech();
         speechSynthesis.speak(u);
-        speechUnlocked = true;
+        /* 無音発話がキューに居座ると後の叫びが全部詰まる。残っていたら掃除する */
+        setTimeout(() => {
+          try {
+            if (!shoutActive && (speechSynthesis.speaking || speechSynthesis.pending)) {
+              speechSynthesis.cancel();
+              restoreAudioAfterSpeech();
+            }
+          } catch(e) {}
+        }, 1200);
       }
     } catch(e) {}
   }
@@ -637,6 +699,9 @@ function unlockAudio() {
 document.addEventListener("pointerdown", unlockAudio, { capture: true });
 document.addEventListener("touchend", unlockAudio, { capture: true });
 document.addEventListener("click", unlockAudio, { capture: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) kickAudio(); });
+window.addEventListener("pageshow", kickAudio);
+window.addEventListener("focus", kickAudio);
 let masterNode = null;
 function master() {
   const ac = audio(); if (!ac) return null;
@@ -664,8 +729,13 @@ function tone(freq, t0, dur, type, vol, slideTo) {
     o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.02);
   };
   if (ac.state === "running") schedule();
-  else if (dur >= 0.05) { try { ac.resume().then(schedule).catch(schedule); } catch(e) { schedule(); } }
-  /* suspended中の短いティック音は積まずに捨てる（再開時のバースト防止） */
+  else if (dur >= 0.05) {
+    /* suspended / interrupted 中は resume 完了を待ってから積む */
+    const p = audioResumePromise || Promise.resolve();
+    p.then(() => { if (ac.state === "running") schedule(); }).catch(()=>{});
+  }
+  /* 止まっている間の短いティック音は積まずに捨てる（再開時のバースト防止）。
+     ただし audio() が resume を仕掛けているので、次の音からは戻る */
 }
 let cachedJaFemaleVoice = null, cachedJaVoice = null;
 function refreshVoices() {
@@ -684,37 +754,87 @@ try {
   }
 } catch(e) {}
 function noiseBurst(dur, vol, freq) {
-  const ac = audio(); if (!ac || ac.state !== "running") return;
+  const ac = audio(); if (!ac) return;
+  const schedule = () => {
+    try {
+      const len = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const srcNode = ac.createBufferSource(); srcNode.buffer = buf;
+      const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
+      const g = ac.createGain(); g.gain.value = vol || 0.25;
+      srcNode.connect(f); f.connect(g); g.connect(master() || ac.destination);
+      srcNode.start();
+    } catch(e) {}
+  };
+  if (ac.state === "running") schedule();
+  else if (pendingNoise < 4) {
+    /* 止まっている間に捨てるとホワイトアウト等の主音が消える。resume後に鳴らす */
+    pendingNoise++;
+    const p = audioResumePromise || Promise.resolve();
+    p.then(() => { pendingNoise--; if (ac.state === "running") schedule(); })
+     .catch(() => { pendingNoise--; });
+  }
+}
+/* 叫び：iOS対策
+   - キューが詰まっている時は cancel してから少し置いて speak する
+     （cancel 直後の speak は iOS で落ちることがある）
+   - キューが空ならその場で speak する（ユーザー操作の文脈を保つ）
+   - 短時間の連打は間引く。失敗しても onend/onerror/見張りで必ず音を戻す */
+let shoutGen = 0, shoutActive = false, lastShoutAt = -10000, lastShoutText = "";
+function shout(text) {
   try {
-    const len = Math.floor(ac.sampleRate * dur);
-    const buf = ac.createBuffer(1, len, ac.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const srcNode = ac.createBufferSource(); srcNode.buffer = buf;
-    const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
-    const g = ac.createGain(); g.gain.value = vol || 0.25;
-    srcNode.connect(f); f.connect(g); g.connect(master() || ac.destination);
-    srcNode.start();
-  } catch(e) {}
+    if (!("speechSynthesis" in window)) return;
+    const now = performance.now();
+    if (text === lastShoutText && now - lastShoutAt < 900) return;
+    if (text !== "ラッキースケベ！" && now - lastShoutAt < 350) return;
+    lastShoutAt = now; lastShoutText = text;
+    const gen = ++shoutGen;
+    kickAudio();
+    if (!cachedJaVoice && !cachedJaFemaleVoice) refreshVoices();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 1.35; u.volume = 1;
+    if (cachedJaFemaleVoice) { u.voice = cachedJaFemaleVoice; u.pitch = 1.5; }
+    else if (cachedJaVoice)  { u.voice = cachedJaVoice;      u.pitch = 1.9; }
+    else                     { u.pitch = 1.9; }
+    const finish = () => {
+      if (gen !== shoutGen) return;
+      shoutActive = false;
+      restoreAudioAfterSpeech();
+    };
+    u.onstart = () => { if (gen === shoutGen) shoutActive = true; };
+    u.onend = finish;
+    u.onerror = finish;
+    const speakNow = () => {
+      if (gen !== shoutGen) return;
+      try {
+        speechSynthesis.resume();
+        shoutActive = true;
+        speechSynthesis.speak(u);
+      } catch(e) { finish(); return; }
+      /* 発話が終わらずキューに居座ったら掃除して音を戻す */
+      setTimeout(() => {
+        if (gen !== shoutGen || !shoutActive) return;
+        try {
+          if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+        } catch(e) {}
+        finish();
+      }, 4000);
+    };
+    if (speechSynthesis.speaking || speechSynthesis.pending || speechSynthesis.paused) {
+      speechSynthesis.cancel();
+      setTimeout(speakNow, 140);
+    } else {
+      speakNow();
+    }
+  } catch(e) { restoreAudioAfterSpeech(); }
 }
 const sfx = {
-  shoutLucky() {
-    try {
-      if (!("speechSynthesis" in window)) return;
-      if (!cachedJaVoice && !cachedJaFemaleVoice) refreshVoices();
-      const u = new SpeechSynthesisUtterance(this._shoutText || "ラッキースケベ！");
-      u.lang = "ja-JP"; u.rate = 1.35; u.volume = 1;
-      if (cachedJaFemaleVoice) { u.voice = cachedJaFemaleVoice; u.pitch = 1.5; }
-      else if (cachedJaVoice)  { u.voice = cachedJaVoice;      u.pitch = 1.9; }
-      else                     { u.pitch = 1.9; }
-      speechSynthesis.cancel();
-      try { speechSynthesis.resume(); } catch(e) {}
-      speechSynthesis.speak(u);
-    } catch(e) { /* 音声が使えない環境では無言で素通り */ }
-  },
-  shoutSukebe() { this._shoutText = "スケベ！"; this.shoutLucky(); this._shoutText = null; },
-  shoutChance() { this._shoutText = "チャンス！"; this.shoutLucky(); this._shoutText = null; },
-  shoutLast() { this._shoutText = "ラスト！"; this.shoutLucky(); this._shoutText = null; },
+  shoutLucky()  { shout("ラッキースケベ！"); },
+  shoutSukebe() { shout("スケベ！"); },
+  shoutChance() { shout("チャンス！"); },
+  shoutLast()   { shout("ラスト！"); },
   pinpon() { tone(880, 0, .35, "sine", .34); tone(659, .22, .55, "sine", .34);
              tone(1760, 0, .2, "sine", .14); tone(1319, .22, .4, "sine", .12); },
   cutin(level) { noiseBurst(.34, .3, 5200); tone(600, 0, .3, "sawtooth", .12, 2400);
