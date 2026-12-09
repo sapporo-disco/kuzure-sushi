@@ -117,7 +117,8 @@ function draw(t){
  for(let s=0;s<n;s++){
    let spread=n===1?0:(s-(n-1)/2)*.17; if(burst&&s>=streams(t))spread+=(Math.sin(burstSeed+s*7.3)*.22);
    const wob=Math.sin(performance.now()/170+s*2.1)*.013*(1+t/22);
-   const tx=(aimX+spread+wob)*W,ty=(aimY+Math.abs(spread)*.16)*H;
+   const vspread=Math.sin(s*2.39+1.3)*.11*(n>1?1:0)+(burst&&s>=streams(t)?Math.cos(burstSeed+s*5.1)*.13:0);
+   const tx=(aimX+spread+wob)*W,ty=(aimY+vspread+Math.abs(spread)*.10)*H;
    const inside=Math.abs(tx-cx)<uw*.34&&ty>top+H*.04&&ty<bottom-H*.02;
    // stream as tapered translucent ribbon with droplets
    for(let pass=0;pass<3;pass++){
