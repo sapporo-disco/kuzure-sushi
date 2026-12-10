@@ -101,7 +101,7 @@ function draw(t){
    let spread=n===1?0:(s-(n-1)/2)*.17; if(burst&&s>=streams(t))spread+=(Math.sin(burstSeed+s*7.3)*.22);
    const wob=Math.sin(performance.now()/170+s*2.1)*.013*(1+t/22);
    const vspread=Math.sin(s*2.39+1.3)*.11*(n>1?1:0)+(burst&&s>=streams(t)?Math.cos(burstSeed+s*5.1)*.13:0);
-   const tx=(aimX+spread+wob)*W;let ty=(aimY+vspread+Math.abs(spread)*.10)*H;const reach=power<=.3?power/.3*.25:Math.min(1,.25+(power-.3)/.5*.75);ty=ty+(1-reach)*(H*.78-ty);
+   const tx=(aimX+spread+wob)*W;let ty=(aimY+vspread+Math.abs(spread)*.10)*H;const reach=power<.5?power/.5*.45:.45+(power-.5)/.5*.55;ty=ty+(1-reach)*(H*.78-ty);
    const inside=((tx-cx)/(W*.285))**2+((ty-H*.36)/(H*.275))**2<1;
    // stream as tapered translucent ribbon with droplets
    // flying blobs along the arc
