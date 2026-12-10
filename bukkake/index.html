@@ -23,7 +23,7 @@ let stains=[],power=0,lastPY=null;
 let W,H,aimX=.5,aimY=.34,baseX=.5,baseY=.88,playing=false,start=0,dirty=0,last=0,shake=0,burst=0,burstEnd=0,nextBurst=4,burstSeed=0;
 function resize(){const r=cv.parentElement.getBoundingClientRect();W=cv.width=r.width*devicePixelRatio;H=cv.height=r.height*devicePixelRatio}
 addEventListener('resize',resize);resize();
-function pos(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;if(lastPY!==null)power=Math.min(1,power+Math.abs(p.clientY-lastPY)/700);lastPY=p.clientY;baseX=Math.max(.10,Math.min(.90,(p.clientX-r.left)/r.width));baseY=Math.max(.68,Math.min(.98,(p.clientY-r.top)/r.height));aimX=.5+(baseX-.5)*1.7;aimY=Math.max(.08,Math.min(.62,.34+(.88-baseY)*1.9))}
+function pos(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;if(lastPY!==null)power=Math.min(1,power+Math.abs(p.clientY-lastPY)/350);lastPY=p.clientY;baseX=Math.max(.10,Math.min(.90,(p.clientX-r.left)/r.width));baseY=Math.max(.68,Math.min(.98,(p.clientY-r.top)/r.height));aimX=.5+(baseX-.5)*1.7;aimY=Math.max(.08,Math.min(.62,.34+(.88-baseY)*1.9))}
 cv.addEventListener('pointermove',pos);cv.addEventListener('pointerdown',pos);
 document.getElementById('btn').onclick=()=>{
  try{const ac=new AudioContext(),o=ac.createOscillator(),gn=ac.createGain();o.type='sawtooth';o.frequency.value=120;gn.gain.value=.015;o.connect(gn).connect(ac.destination);o.start();window._gauge={ac,o,gn};setTimeout(()=>{gn.gain.value=0;o.stop()},3200)}catch(e){}
@@ -184,7 +184,7 @@ function loop(now){
  if(t>burstEnd)burst=0;
  const n=t<3?0:1;  
  document.getElementById('time').textContent=t.toFixed(1)+'秒';
- if(t<3)power=Math.max(0,power-.008);if(window._gauge)window._gauge.o.frequency.value=120+power*700;document.getElementById('level').textContent='勢い '+Math.floor(power*100)+'%';
+ if(t<3)power=Math.max(0,power-.003);if(window._gauge)window._gauge.o.frequency.value=120+power*700;document.getElementById('level').textContent='勢い '+Math.floor(power*100)+'%';
  document.getElementById('dirty').textContent='顔 '+Math.min(100,Math.floor(dirty))+'%';
  const phrases=['コントロールできない！','終わりだ！','無理だ！','あわわわわ！'];
  document.getElementById('msg').textContent=t<3?'↕ 上下にこすれ！ '+(3-Math.floor(t)):(t<3.3?'発射！':'');
