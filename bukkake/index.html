@@ -191,11 +191,11 @@ function loop(now){
  draw(t);
  if(t>=4.6){playing=false;document.getElementById('msg').textContent='';
    const s=document.getElementById('start');s.style.display='grid';
-   const sc=Math.min(100,Math.floor(dirty));s.querySelector('h1').textContent=sc+'点 '+(sc<=30?'インポ':sc<=50?'素人':sc<=70?'そこそこ':sc<=90?'達人':sc<100?'顔射職人':'顔射名人');
+   const sc=Math.min(100,Math.floor(dirty));s.querySelector('h1').textContent=sc+'点 '+(sc<=30?'インポ':sc<=50?'早漏':sc<=70?'ヤリチン':sc<=90?'達人':sc<100?'顔射職人':'顔射名人');
    s.querySelector('p').innerHTML='';s.querySelector('small').innerHTML='';
    document.getElementById('btn').textContent='もう一度';
    const sh=document.getElementById('share');sh.style.display='inline-block';
-   sh.onclick=()=>{const txt=encodeURIComponent(sc+'点 '+(sc<=30?'インポ':sc<=50?'素人':sc<=70?'そこそこ':sc<=90?'達人':sc<100?'顔射職人':'顔射名人')+'\nぶっかけ');const url=encodeURIComponent(location.href);open('https://x.com/intent/post?text='+txt+'&url='+url,'_blank')};
+   sh.onclick=()=>{const txt=encodeURIComponent(sc+'点 '+(sc<=30?'インポ':sc<=50?'早漏':sc<=70?'ヤリチン':sc<=90?'達人':sc<100?'顔射職人':'顔射名人')+'\nぶっかけ');const url=encodeURIComponent(location.href);open('https://x.com/intent/post?text='+txt+'&url='+url,'_blank')};
    return}
  requestAnimationFrame(loop);
 }
