@@ -121,7 +121,7 @@ function draw(t){
    x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.6*d;
    for(let i=0;i<Math.floor(6*pulse);i++){const a=-Math.PI*(.15+Math.random()*.7),r=(24+Math.random()*46)*d;x.beginPath();x.moveTo(tx,ty);x.quadraticCurveTo(tx+Math.cos(a)*r*.6,ty+Math.sin(a)*r*.8,tx+Math.cos(a)*r,ty+Math.sin(a)*r*.45+18*d);x.stroke()}
    const inMouth=((tx-cx)/(W*.075))**2+((ty-H*.555)/(H*.038))**2<1;
-   if(playing&&inside){dirty+=.55*pulse*(0.4+power)*(inMouth?3:1);if(Math.random()<.85)stains.push([tx,ty,3+Math.random()*9])}
+   if(playing&&inside){dirty+=1.6*pulse*(0.4+power)*(inMouth?3:1);if(Math.random()<.85)stains.push([tx,ty,3+Math.random()*9])}
  }
  // first-person trousers: two thighs, open fly, mosaic, right hand
  const crotchY=H*.86;
@@ -184,7 +184,7 @@ function loop(now){
  if(t>burstEnd)burst=0;
  const n=t<3?0:1;  
  document.getElementById('time').textContent=t.toFixed(1)+'秒';
- power=Math.max(0,power-.008);if(window._gauge)window._gauge.o.frequency.value=120+power*700;document.getElementById('level').textContent='勢い '+Math.floor(power*100)+'%';
+ if(t<3)power=Math.max(0,power-.008);if(window._gauge)window._gauge.o.frequency.value=120+power*700;document.getElementById('level').textContent='勢い '+Math.floor(power*100)+'%';
  document.getElementById('dirty').textContent='顔 '+Math.min(100,Math.floor(dirty))+'%';
  const phrases=['コントロールできない！','終わりだ！','無理だ！','あわわわわ！'];
  document.getElementById('msg').textContent=t<3?'↕ 上下にこすれ！ '+(3-Math.floor(t)):(t<3.3?'発射！':'');
