@@ -6,7 +6,7 @@
 #wrap{max-width:480px;height:100dvh;margin:auto;position:relative;background:linear-gradient(#d9e6e2 0 58%,#8a9a94 58%)}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;top:0;left:0;right:0;padding:14px;display:flex;justify-content:space-between;font-weight:800;text-shadow:0 1px 3px #0008}
-#msg{position:absolute;top:42%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;color:#173b35;text-shadow:0 2px #fff}
+#msg{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;color:#e53935;text-shadow:0 2px #fff;animation:ps .45s infinite alternate}@keyframes ps{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
 #start{position:absolute;inset:0;display:grid;place-items:center;background:#0007;text-align:center;padding:24px}
 button{font-size:22px;font-weight:900;padding:16px 34px;border:0;border-radius:999px;background:#ffd23f;color:#222}
 small{display:block;margin-top:14px;line-height:1.6}
@@ -187,7 +187,7 @@ function loop(now){
  power=Math.max(0,power-.008);if(window._gauge)window._gauge.o.frequency.value=120+power*700;document.getElementById('level').textContent='勢い '+Math.floor(power*100)+'%';
  document.getElementById('dirty').textContent='顔 '+Math.min(100,Math.floor(dirty))+'%';
  const phrases=['コントロールできない！','終わりだ！','無理だ！','あわわわわ！'];
- document.getElementById('msg').textContent=t<3?'ピストンしろ！ '+(3-Math.floor(t)):(t<3.3?'発射！':'');
+ document.getElementById('msg').textContent=t<3?'↕ 上下にこすれ！ '+(3-Math.floor(t)):(t<3.3?'発射！':'');
  draw(t);
  if(t>=4.6){playing=false;document.getElementById('msg').textContent='';
    const s=document.getElementById('start');s.style.display='grid';
